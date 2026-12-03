@@ -1,21 +1,95 @@
 # GymTrack API
 
-NestJS API with PostgreSQL and Prisma. This service is being introduced alongside the current Supabase frontend.
+API REST em NestJS para autenticação e gerenciamento dos dados do GymTrack. Usa PostgreSQL com Prisma e atende o frontend em `apps/web`.
 
-## Local setup
+## Tecnologias
+
+- NestJS 11 e TypeScript.
+- PostgreSQL e Prisma.
+- JWT para access tokens e refresh tokens rotativos em cookie HttpOnly.
+- Vitest e Supertest para testes de integração da aplicação.
+
+## Requisitos
+
+- Node.js 24 ou superior e pnpm 11.25.0.
+- Docker com Docker Compose, ou uma instância PostgreSQL acessível.
+
+## Configuração local
+
+Execute os comandos a partir da raiz do monorepo:
 
 ```sh
-cp .env.example .env
-docker compose up -d
-pnpm install --filter api...
+pnpm install
+docker compose -f apps/api/docker-compose.yml up -d
 pnpm --filter api exec prisma migrate deploy
 pnpm --filter api dev
 ```
 
-The API listens on `http://localhost:3001`; set a unique `JWT_ACCESS_SECRET` in `.env` before using authentication. The local Docker database is exposed on port `5433`.
+Antes de iniciar, se `apps/api/.env` ainda não existir, crie-o a partir de `apps/api/.env.example`. Preserve configurações locais já existentes. A configuração padrão do Compose cria o banco `gymtrack` em `localhost:5433`.
 
-Run the application tests with `pnpm --filter api test`. They start the Nest application with a mocked Prisma provider, so no database server is required.
+Antes de usar autenticação, defina `JWT_ACCESS_SECRET` com um valor aleatório de pelo menos 32 caracteres. As variáveis disponíveis são:
 
-Authenticated routes accept `Authorization: Bearer <accessToken>`. Refresh tokens are issued as HttpOnly cookies at `/auth`; browser callers must send credentials. Public catalog is available at `GET /catalog` and liveness/readiness at `/health` and `/health/ready`.
+| Variável | Uso |
+| --- | --- |
+| `DATABASE_URL` | URL de conexão PostgreSQL usada pelo Prisma. |
+| `JWT_ACCESS_SECRET` | Segredo para assinar access tokens. |
+| `JWT_ACCESS_TTL_SECONDS` | Duração do access token em segundos. |
+| `REFRESH_TOKEN_TTL_DAYS` | Duração do refresh token em dias. |
+| `WEB_ORIGIN` | Origem permitida pelo CORS; no desenvolvimento local, use `http://localhost:3000`. |
+| `PORT` | Porta HTTP da API; padrão `3001`. |
+| `NODE_ENV` | Ambiente; controla, entre outros pontos, o atributo `Secure` do cookie. |
 
-`/me/snapshot` is a temporary compatibility endpoint. Password recovery/email delivery and email verification are intentionally not enabled in this phase. Goals, offline batch synchronization and Google OAuth are outside this phase.
+Com a configuração padrão, a API responde em `http://localhost:3001`.
+
+## Banco de dados
+
+As migrações versionadas ficam em `prisma/migrations`. Para aplicar migrações pendentes:
+
+```sh
+pnpm --filter api exec prisma migrate deploy
+```
+
+O catálogo inicial de exercícios e grupos musculares é inserido pela migração de seed incluída no diretório de migrações. O schema está em `prisma/schema.prisma`.
+
+## Áreas da API
+
+As rotas privadas exigem `Authorization: Bearer <accessToken>`, exceto os endpoints públicos indicados.
+
+| Área | Rotas principais | Acesso |
+| --- | --- | --- |
+| Saúde | `GET /health`, `GET /health/ready` | Pública; readiness verifica o banco. |
+| Autenticação | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me` | `/auth/me` exige access token; refresh usa cookie. |
+| Catálogo | `GET /catalog` | Público. |
+| Perfil | `/me/profile`, `/me/snapshot` | Privado; snapshot é compatibilidade temporária com o frontend. |
+| Exercícios e fichas | `/muscle-groups`, `/exercises`, `/workout-plans` | Privado; exercícios públicos do catálogo são somente leitura. |
+| Sessões | `/workout-sessions` | Privado; inclui estado da sessão, séries, calendário e exportação CSV. |
+| Medidas | `/body-measurements` | Privado; inclui exportação CSV. |
+| Análises | `/analytics/dashboard`, `/analytics/evolution`, `/analytics/records`, `/analytics/insights` | Privado. |
+
+As consultas privadas são limitadas ao usuário autenticado. Fichas e exercícios personalizados são arquivados ao excluir; sessões e medidas podem ser excluídas definitivamente.
+
+## Sessão no navegador
+
+Login e cadastro retornam um access token e gravam o refresh token em cookie HttpOnly com caminho `/auth`. O frontend deve enviar credenciais (`withCredentials`) e manter o access token em memória. O refresh token é rotacionado ao renovar a sessão. Em produção, `NODE_ENV=production` ativa `Secure` no cookie; configure também CORS com a origem exata do frontend.
+
+Recuperação de senha, verificação de e-mail e reenvio de verificação ainda não estão integrados a um serviço de e-mail. Google OAuth não está implementado. `POST /auth/forgot-password` responde com mensagem genérica; as operações de redefinição e verificação retornam `501` enquanto não houver integração.
+
+## Comandos
+
+Execute a partir da raiz:
+
+```sh
+pnpm --filter api dev
+pnpm --filter api build
+pnpm --filter api lint
+pnpm --filter api check-types
+pnpm --filter api test
+```
+
+Os testes atuais usam um provider Prisma simulado; não precisam de servidor PostgreSQL.
+
+## Referências
+
+- [Documentação geral](../../README.md)
+- [Requisitos do sistema](../../docs/requisito-sistema.txt)
+- [Contrato de rotas e migração](../../docs/rotas-sistema-legado.txt)

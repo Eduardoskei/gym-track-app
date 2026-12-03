@@ -1,0 +1,532 @@
+# Projeto — GymTrack | Monitoramento de Desempenho Físico
+
+## 1. Objetivo do projeto
+
+Desenvolva uma aplicação web chamada **GymTrack**, voltada para o monitoramento pessoal de desempenho na academia.
+
+O sistema deve permitir que o usuário registre, acompanhe e analise seus treinos, sua evolução física e seu desempenho ao longo do tempo.
+
+O principal diferencial da aplicação deve ser a transformação dos dados registrados pelo usuário em indicadores de desempenho (KPIs), gráficos, comparações e insights personalizados.
+
+A aplicação deve ser simples, intuitiva, moderna e extremamente responsiva, priorizando a experiência em dispositivos móveis.
+
+## 2. Design e experiência do usuário
+
+- Desenvolver seguindo a abordagem Mobile First.
+- Interface moderna, minimalista e profissional.
+- Tema escuro como padrão, com possibilidade de alternar para tema claro.
+- Paleta de cores com tons de preto, cinza e verde-esmeralda.
+- Utilizar cores semânticas para representar evolução, regressão e estabilidade.
+- Tipografia moderna e de fácil leitura.
+- Animações sutis e naturais.
+- Evitar excesso de cards, bordas, gradientes e elementos decorativos.
+- Priorizar a visualização de dados e a facilidade de registro.
+- Utilizar ícones da biblioteca Lucide.
+- Implementar navegação inferior fixa em dispositivos móveis.
+- Garantir que o usuário consiga registrar suas séries com poucos toques, inclusive durante um treino.
+
+A interface deve transmitir a sensação de uma ferramenta profissional de análise de desempenho esportivo, e não de um aplicativo genérico de academia.
+
+## 3. Navegação principal
+
+Organizar a aplicação em cinco seções:
+
+- **Visão geral:** dashboard de desempenho.
+- **Treinos:** gerenciamento das fichas de treino.
+- **Registrar:** iniciar e registrar uma sessão de treino.
+- **Evolução:** estatísticas, gráficos e comparações.
+- **Perfil:** informações pessoais e medidas corporais.
+
+## 4. Dashboard principal
+
+O dashboard deve apresentar um resumo do desempenho do usuário.
+
+### Indicadores principais
+
+- Quantidade de treinos realizados na semana.
+- Tempo total de treino na semana.
+- Tempo médio por sessão.
+- Volume total de treino.
+- Peso corporal atual.
+- IMC atual.
+- Quantidade de recordes pessoais conquistados.
+- Frequência semanal de treino.
+- Percentual de cumprimento da meta semanal.
+
+Todos os indicadores relevantes devem apresentar comparações com períodos anteriores.
+
+### Exemplos de indicadores
+
+- +5 kg no levantamento terra em relação à semana anterior.
+- +12% no volume total de treino.
+- -8 minutos no tempo médio de treino.
+- +2 treinos realizados nesta semana.
+- -0,5 kg de peso corporal neste mês.
+- Novo recorde pessoal no supino reto.
+- 80% da meta semanal concluída.
+
+Os indicadores devem ser calculados automaticamente com base nos dados reais do usuário.
+
+Não utilizar valores estáticos ou fictícios para simular evolução.
+
+## 5. Gerenciamento de exercícios
+
+O sistema deve possuir um catálogo de exercícios.
+
+Cada exercício deve conter:
+
+- Nome.
+- Descrição opcional.
+- Grupo muscular principal.
+- Grupos musculares secundários.
+- Tipo de exercício.
+- Equipamento utilizado.
+- Tipo de registro: carga, repetições, duração ou peso corporal.
+
+### Grupos musculares
+
+- Peitoral.
+- Costas.
+- Bíceps.
+- Tríceps.
+- Ombros.
+- Quadríceps.
+- Posteriores de coxa.
+- Glúteos.
+- Panturrilhas.
+- Abdômen.
+
+Permitir que o usuário cadastre, edite e exclua seus próprios exercícios.
+
+Caso exista uma API gratuita, confiável e com licença adequada para disponibilizar exercícios, permitir sua integração.
+
+Entretanto, o funcionamento da aplicação não deve depender de nenhuma API externa.
+
+Disponibilizar inicialmente um catálogo básico de exercícios comuns, armazenado no próprio banco de dados.
+
+## 6. Cadastro de fichas de treino
+
+Permitir que o usuário crie suas próprias fichas de treino.
+
+Exemplos:
+
+- Treino A — Peito e tríceps.
+- Treino B — Costas e bíceps.
+- Treino C — Pernas.
+- Treino D — Ombros e abdômen.
+
+Cada ficha deve permitir configurar:
+
+- Nome do treino.
+- Descrição.
+- Exercícios.
+- Ordem dos exercícios.
+- Quantidade planejada de séries.
+- Repetições planejadas.
+- Carga planejada opcional.
+- Tempo de descanso entre séries.
+- Dias da semana associados.
+- Observações.
+
+Permitir reorganizar a ordem dos exercícios, duplicar fichas e alterar suas configurações.
+
+As fichas representam o planejamento do treino, enquanto as sessões representam os treinos efetivamente realizados.
+
+Alterações em uma ficha não devem modificar o histórico de sessões anteriores.
+
+## 7. Registro de sessões de treino
+
+Esta deve ser uma das funcionalidades mais importantes da aplicação.
+
+Ao iniciar um treino, o sistema deve:
+
+1. Registrar automaticamente o horário de início.
+2. Exibir um cronômetro de duração da sessão.
+3. Apresentar os exercícios da ficha selecionada.
+4. Permitir registrar individualmente cada série.
+5. Permitir finalizar, pausar ou cancelar a sessão.
+
+Também deve ser possível iniciar um treino livre, sem utilizar uma ficha previamente cadastrada.
+
+### Registro de séries
+
+Cada série deve permitir registrar:
+
+- Número da série.
+- Carga utilizada em kg.
+- Quantidade de repetições.
+- Duração, quando aplicável.
+- Série de aquecimento ou série efetiva.
+- Status de conclusão.
+- Observações opcionais.
+- RIR (repetições em reserva), opcionalmente.
+
+Permitir adicionar e remover séries durante o treino.
+
+Exibir automaticamente os valores utilizados na última sessão daquele exercício, facilitando a progressão de carga.
+
+Exemplo:
+
+| Série | Carga anterior | Carga atual | Repetições | Concluída |
+|---|---|---|---|---|
+| 1 | 60 kg | 65 kg | 12 | Sim |
+| 2 | 60 kg | 65 kg | 10 | Sim |
+| 3 | 65 kg | 70 kg | 8 | Não |
+
+Implementar um cronômetro de descanso que possa ser iniciado automaticamente após a conclusão de uma série.
+
+Salvar o progresso durante o treino para evitar perda de informações caso o usuário feche ou atualize a página.
+
+## 8. Resumo pós-treino
+
+Ao finalizar uma sessão, apresentar um resumo contendo:
+
+- Nome do treino.
+- Data de realização.
+- Duração total.
+- Quantidade de exercícios realizados.
+- Quantidade de séries concluídas.
+- Total de repetições.
+- Volume total movimentado.
+- Recordes pessoais conquistados.
+- Comparação com a última sessão equivalente.
+- Observações gerais.
+
+Permitir editar registros incorretos posteriormente.
+
+## 9. Indicadores de desempenho (KPIs)
+
+Criar um mecanismo de cálculo de indicadores utilizando os registros históricos do usuário.
+
+### Progressão de carga
+
+Comparar a maior carga registrada em determinado exercício entre períodos equivalentes.
+
+Exemplo:
+
+- Semana anterior: 80 kg.
+- Semana atual: 85 kg.
+- Evolução absoluta: +5 kg.
+- Evolução percentual: +6,25%.
+
+### Volume de treino
+
+Calcular o volume dos exercícios com carga utilizando a fórmula:
+
+Volume = soma de (carga × repetições) de cada série efetiva concluída.
+
+Permitir analisar o volume por:
+
+- Exercício.
+- Sessão.
+- Grupo muscular principal.
+- Semana.
+- Mês.
+
+Não misturar exercícios com duração ou peso corporal sem carga registrada no cálculo de volume em quilogramas.
+
+### Frequência de treino
+
+Calcular:
+
+- Treinos por semana.
+- Treinos por mês.
+- Média semanal.
+- Semanas consecutivas com cumprimento da meta.
+- Percentual de cumprimento da meta.
+
+### Recordes pessoais
+
+Detectar automaticamente:
+
+- Maior carga utilizada.
+- Maior quantidade de repetições com determinada carga.
+- Maior volume em um exercício durante uma sessão.
+- Maior estimativa de uma repetição máxima (1RM).
+
+Para a estimativa de 1RM, utilizar a fórmula de Epley em séries adequadas de até 10 repetições:
+
+1RM = carga × (1 + repetições / 30).
+
+Identificar claramente que esse valor é uma estimativa, não uma carga máxima efetivamente testada.
+
+### Eficiência e duração
+
+Apresentar:
+
+- Tempo médio de treino.
+- Volume movimentado por minuto.
+- Tempo total de treino acumulado.
+- Média de séries por sessão.
+
+Não classificar automaticamente um treino mais curto ou mais longo como melhor ou pior.
+
+### Regras dos indicadores
+
+- Utilizar somente dados reais.
+- Não gerar comparações quando não houver histórico suficiente.
+- Não dividir por zero ao calcular variações percentuais.
+- Comparar exercícios equivalentes.
+- Identificar diferenças na quantidade de repetições ao comparar cargas.
+- Diferenciar períodos completos de períodos ainda em andamento.
+- Exibir a origem e o período de referência dos indicadores.
+
+## 10. Insights automáticos
+
+Criar uma seção de insights baseada em regras e cálculos estatísticos.
+
+Exemplos:
+
+- Você aumentou 5 kg no levantamento terra em relação à semana anterior.
+- Seu volume de treino de costas aumentou 15% neste mês.
+- Você conquistou três recordes pessoais nesta semana.
+- Você atingiu sua meta de frequência semanal.
+- Sua carga no supino reto permaneceu estável nas últimas quatro sessões.
+- Seu volume de treino de pernas diminuiu em relação ao mês anterior.
+
+Os insights devem ser gerados automaticamente, sem depender de APIs de inteligência artificial pagas.
+
+Utilizar uma camada de regras de negócio responsável por analisar os dados históricos e produzir essas informações.
+
+Não gerar diagnósticos médicos ou recomendações de aumento de carga baseadas exclusivamente nos indicadores.
+
+## 11. Monitoramento corporal
+
+Permitir que o usuário registre suas informações físicas ao longo do tempo.
+
+### Informações pessoais
+
+- Nome.
+- Data de nascimento, opcional.
+- Altura.
+- Peso corporal.
+- Objetivo pessoal.
+- Meta de frequência semanal.
+- Meta de peso, opcional.
+
+### Medidas corporais
+
+- Peso.
+- Circunferência abdominal.
+- Cintura.
+- Peitoral.
+- Braço esquerdo.
+- Braço direito.
+- Coxa esquerda.
+- Coxa direita.
+- Panturrilhas.
+- Percentual de gordura corporal, caso informado pelo usuário.
+
+Todas as medidas devem ser opcionais, exceto os dados necessários para os cálculos solicitados.
+
+Cada registro deve possuir uma data, permitindo construir um histórico de evolução corporal.
+
+### IMC
+
+Calcular automaticamente:
+
+IMC = peso em kg / altura em metros².
+
+Exibir o histórico de IMC e sua variação.
+
+Informar que o IMC é um indicador limitado, especialmente para pessoas que praticam musculação, pois não diferencia massa muscular de gordura corporal.
+
+Não estimar percentual de gordura utilizando apenas o IMC.
+
+## 12. Dashboard de evolução
+
+Criar uma página específica para análise histórica do desempenho.
+
+Disponibilizar filtros por:
+
+- Últimos 7 dias.
+- Últimos 30 dias.
+- Últimos 90 dias.
+- Últimos 6 meses.
+- Último ano.
+- Período personalizado.
+- Exercício.
+- Grupo muscular.
+- Ficha de treino.
+
+### Gráficos
+
+Implementar gráficos interativos de:
+
+- Evolução de carga por exercício.
+- Evolução do volume de treino.
+- Evolução do peso corporal.
+- Evolução do IMC.
+- Evolução das medidas corporais.
+- Frequência semanal de treino.
+- Tempo de treino por sessão.
+- Distribuição do volume por grupo muscular.
+- Evolução da estimativa de 1RM.
+
+Utilizar gráficos de linha para evolução temporal e gráficos de barras para comparações.
+
+Os gráficos devem ser responsivos, legíveis e possuir tooltips com informações detalhadas.
+
+Não preencher períodos sem registros com valores inventados.
+
+## 13. Histórico de treinos
+
+Criar uma página de histórico contendo:
+
+- Calendário de treinos realizados.
+- Lista cronológica de sessões.
+- Duração de cada sessão.
+- Exercícios realizados.
+- Volume total.
+- Recordes conquistados.
+- Detalhamento individual das séries.
+
+Permitir pesquisar, filtrar, editar e excluir sessões.
+
+Solicitar confirmação antes de excluir registros.
+
+## 14. Metas pessoais
+
+Permitir que o usuário estabeleça metas como:
+
+- Treinar quatro vezes por semana.
+- Atingir 100 kg no levantamento terra.
+- Atingir 80 kg no supino reto.
+- Atingir determinado peso corporal.
+- Completar determinada quantidade de sessões no mês.
+
+Cada meta deve apresentar:
+
+- Valor inicial.
+- Valor atual.
+- Valor desejado.
+- Prazo opcional.
+- Percentual de progresso.
+- Status.
+
+Atualizar automaticamente o progresso conforme novos registros forem realizados.
+
+## 15. Autenticação e persistência
+
+Utilizar a API própria em NestJS como backend, com PostgreSQL e Prisma.
+
+Implementar:
+
+- Cadastro de usuários.
+- Login.
+- Logout.
+- Manter o botão de recuperação de senha sem integração enquanto o backend não oferecer envio de e-mail.
+- Persistência de sessão.
+- Banco de dados PostgreSQL.
+- Isolamento dos dados de cada usuário.
+- Autorização das rotas privadas por access token JWT e isolamento das consultas pelo usuário autenticado.
+- Validação de dados.
+- Tratamento de erros.
+
+Cada usuário deve possuir acesso exclusivamente aos seus próprios registros, exceto pelo catálogo público de exercícios.
+
+Não utilizar localStorage como principal mecanismo de persistência.
+
+## 16. Modelagem do banco de dados
+
+Criar uma estrutura relacional normalizada, contendo inicialmente as seguintes entidades:
+
+- **profiles:** informações pessoais dos usuários.
+- **muscle_groups:** grupos musculares.
+- **exercises:** catálogo de exercícios.
+- **exercise_muscle_groups:** relacionamento entre exercícios e grupos musculares.
+- **workout_plans:** fichas de treino.
+- **workout_plan_exercises:** exercícios planejados nas fichas.
+- **workout_sessions:** sessões efetivamente realizadas.
+- **workout_session_exercises:** exercícios realizados em cada sessão.
+- **exercise_sets:** séries efetivamente realizadas.
+- **body_measurements:** histórico de medidas corporais.
+- **goals:** metas pessoais.
+
+Utilizar UUIDs, chaves estrangeiras, restrições de integridade e timestamps.
+
+Manter uma separação clara entre planejamento, execução e análise.
+
+Preservar o histórico de treinos mesmo quando fichas ou exercícios forem alterados ou arquivados.
+
+Calcular os indicadores a partir dos registros originais, evitando armazenar dados derivados desnecessariamente.
+
+## 17. Tecnologias e arquitetura
+
+Utilizar:
+
+- React.
+- TypeScript.
+- Tailwind CSS.
+- Shadcn/UI.
+- Lucide Icons.
+- Recharts.
+- Axios para consumir a API própria.
+- NestJS.
+- Prisma.
+- PostgreSQL.
+- TanStack Query.
+
+Organizar o código seguindo boas práticas de desenvolvimento:
+
+- Componentes reutilizáveis.
+- Separação de responsabilidades.
+- Tipagem consistente.
+- Separação entre interface e regras de negócio.
+- Camada de serviços para acesso aos dados.
+- Funções específicas para cálculo de indicadores.
+- Hooks personalizados quando necessário.
+- Tratamento de estados de carregamento, erro e ausência de dados.
+
+Evitar concentrar regras de negócio e cálculos estatísticos diretamente nos componentes visuais.
+
+## 18. Progressive Web App (PWA)
+
+Preparar a aplicação para funcionar como uma PWA.
+
+Implementar:
+
+- Possibilidade de instalação na tela inicial do celular.
+- Ícone próprio.
+- Manifesto da aplicação.
+- Service worker.
+- Interface adaptada para uso em tela cheia.
+- Preservação local temporária de sessões em andamento.
+- Sincronização segura dos registros pendentes quando a conexão for restabelecida.
+- Prevenção de registros duplicados durante a sincronização.
+
+O usuário deve conseguir utilizar a aplicação de maneira semelhante a um aplicativo nativo.
+
+## 19. Requisitos de qualidade
+
+- Todos os botões devem possuir funcionalidades reais.
+- Não criar páginas meramente ilustrativas.
+- Não utilizar dados fictícios como dados reais do usuário.
+- Garantir consistência entre os registros e os indicadores.
+- Garantir que alterações no histórico atualizem os KPIs.
+- Exibir mensagens claras quando não houver dados suficientes.
+- Priorizar desempenho em dispositivos móveis.
+- Utilizar português brasileiro em toda a interface.
+- Utilizar quilogramas, centímetros e minutos como unidades padrão.
+- Utilizar datas no formato DD/MM/AAAA.
+- Permitir exportar o histórico de treinos e medidas corporais em CSV.
+- Não exigir serviços externos pagos para as funcionalidades principais.
+
+## 20. Resultado esperado
+
+Entregar uma aplicação funcional, moderna e integrada ao banco de dados, capaz de acompanhar a evolução física e esportiva do usuário ao longo do tempo.
+
+O foco principal deve ser a simplicidade no registro de treinos e a qualidade das análises de desempenho.
+
+Priorizar inicialmente um MVP funcional com:
+
+1. Autenticação.
+2. Cadastro de exercícios.
+3. Criação de fichas de treino.
+4. Registro de sessões e séries.
+5. Histórico de treinos.
+6. Monitoramento corporal.
+7. Dashboard com KPIs reais.
+8. Gráficos de evolução.
+
+Após garantir o funcionamento dessas funcionalidades, implementar metas, insights avançados e recursos adicionais de PWA.
