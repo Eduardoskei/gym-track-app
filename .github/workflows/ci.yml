@@ -30,7 +30,7 @@ jobs:
         run: pnpm install --frozen-lockfile
       
       - name: Run tests
-        run: pnpm --filter ./apps/api test --ci
+        run: pnpm --filter ./apps/api test
 
       - name: Run build
         run: pnpm --filter ./apps/api build
