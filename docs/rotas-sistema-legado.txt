@@ -1,0 +1,448 @@
+## 1. Autenticação
+
+Essas rotas substituem a autenticação que antes era feita diretamente pelo frontend.
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | /auth/register | Criar conta e perfil inicial |
+| POST | /auth/login | Login com e-mail e senha |
+| POST | /auth/refresh | Renovar access token |
+| POST | /auth/logout | Revogar refresh token |
+| GET | /auth/me | Retornar usuário autenticado |
+| POST | /auth/forgot-password | Enviar e-mail de recuperação |
+| POST | /auth/reset-password | Definir senha usando token |
+| POST | /auth/verify-email | Confirmar e-mail |
+| POST | /auth/resend-verification | Reenviar confirmação |
+| GET | /auth/oauth/google | Iniciar OAuth do Google |
+| GET | /auth/oauth/google/callback | Callback do Google |
+
+Cadastro:
+
+{
+  "displayName": "Edu",
+  "email": "edu@example.com",
+  "password": "senha-segura"
+}
+
+Login:
+
+{
+  "email": "edu@example.com",
+  "password": "senha-segura"
+}
+
+Recomendo access token curto no response e refresh token em cookie HttpOnly, Secure e SameSite=Lax.
+
+O frontend usa cadastro e login por e-mail e senha via API. Login com Google permanece apenas como botão sem integração até a API oferecer OAuth.
+
+## 2. Compatibilidade para migração gradual
+
+Para trocar a camada de dados sem reescrever imediatamente dashboard, evolução e histórico:
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /catalog | Catálogo público completo |
+| GET | /me/snapshot | Snapshot no formato atualmente esperado |
+
+GET /catalog:
+
+{
+  "exercises": [],
+  "muscles": [],
+  "exerciseMuscles": []
+}
+
+GET /me/snapshot:
+
+{
+  "profile": {},
+  "plans": [],
+  "planExercises": [],
+  "exerciseMuscles": [],
+  "sessions": [],
+  "sessionExercises": [],
+  "sets": [],
+  "measurements": [],
+  "customExercises": []
+}
+
+Essa rota permite uma migração rápida, pois replica exatamente o modelo consumido em types.ts. Deve ser considerada temporária: baixar todo o histórico ficará caro conforme o usuário acumular sessões.
+
+## 3. Perfil
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /me/profile | Consultar perfil |
+| PATCH | /me/profile | Atualizar dados pessoais |
+
+Payload:
+
+{
+  "displayName": "Edu",
+  "birthDate": "1990-05-10",
+  "heightCm": 180,
+  "objective": "Ganhar força",
+  "weeklyGoal": 4,
+  "targetWeight": 85
+}
+
+Validações atuais:
+
+- heightCm: maior que 0 e menor que 300.
+- weeklyGoal: 1 a 7.
+- targetWeight: maior que 0.
+
+## 4. Catálogo e exercícios
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /muscle-groups | Listar grupos musculares |
+| GET | /exercises | Listar catálogo público + exercícios do usuário |
+| GET | /exercises/:id | Detalhar exercício |
+| POST | /exercises | Criar exercício personalizado |
+| PATCH | /exercises/:id | Editar exercício personalizado |
+| DELETE | /exercises/:id | Arquivar exercício personalizado |
+| POST | /exercises/:id/restore | Restaurar exercício arquivado |
+
+Filtros:
+
+GET /exercises?search=supino&muscleGroupId=uuid&recordingType=load&scope=all&archived=false
+
+Criação/edição:
+
+{
+  "name": "Supino com pausa",
+  "description": "Pausa de dois segundos",
+  "primaryMuscleGroupId": "uuid",
+  "secondaryMuscleGroupIds": ["uuid"],
+  "equipment": "Barra",
+  "exerciseType": "Composto",
+  "recordingType": "load"
+}
+
+Valores de recordingType:
+
+load | bodyweight | duration
+
+Somente exercícios personalizados podem ser alterados. Os exercícios públicos devem ser somente leitura.
+
+## 5. Fichas de treino
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /workout-plans | Listar fichas |
+| GET | /workout-plans/:id | Retornar ficha com exercícios |
+| POST | /workout-plans | Criar ficha e exercícios atomicamente |
+| PUT | /workout-plans/:id | Substituir configuração da ficha atomicamente |
+| POST | /workout-plans/:id/duplicate | Duplicar ficha |
+| DELETE | /workout-plans/:id | Arquivar ficha |
+| POST | /workout-plans/:id/restore | Restaurar ficha |
+
+Filtros:
+
+GET /workout-plans?archived=false&cursor=...&limit=30
+
+Payload de criação/edição:
+
+{
+  "name": "Treino A — Peito e tríceps",
+  "description": "Foco em força",
+  "days": [1, 4],
+  "notes": "Progredir carga gradualmente",
+  "exercises": [
+    {
+      "exerciseId": "uuid",
+      "plannedSets": 4,
+      "plannedReps": 8,
+      "plannedWeight": 70,
+      "restSeconds": 120
+    }
+  ]
+}
+
+A operação deve usar transação. Ela substitui a função PostgreSQL save_workout_plan atualmente chamada em actions.ts.
+
+Editar uma ficha nunca deve alterar sessões antigas.
+
+## 6. Sessões de treino
+
+### Consulta e criação
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /workout-sessions | Histórico paginado e filtrado |
+| GET | /workout-sessions/active | Sessão ativa ou pausada |
+| POST | /workout-sessions | Iniciar treino livre ou baseado em ficha |
+| GET | /workout-sessions/:id | Sessão completa com exercícios e séries |
+| PATCH | /workout-sessions/:id | Editar nome e observações |
+| DELETE | /workout-sessions/:id | Excluir definitivamente sessão e filhos |
+| GET | /workout-sessions/:id/summary | Resumo, volume e recordes pós-treino |
+
+Filtros do histórico:
+
+GET /workout-sessions
+  ?status=completed
+  &search=peito
+  &planId=uuid
+  &from=2026-01-01
+  &to=2026-01-31
+  &cursor=...
+  &limit=30
+
+Início da sessão:
+
+{
+  "planId": "uuid"
+}
+
+Treino livre:
+
+{
+  "name": "Treino livre",
+  "planId": null
+}
+
+Ao receber planId, o backend deve:
+
+1. Verificar se a ficha pertence ao usuário.
+2. Criar a sessão.
+3. Copiar os exercícios da ficha para workout_session_exercises.
+4. Copiar nome, grupo muscular, tipo de registro e descanso como snapshot histórico.
+5. Criar as séries planejadas.
+6. Preencher carga e repetições a partir da última sessão equivalente, quando disponível.
+7. Fazer tudo em uma única transação.
+
+### Estado da sessão
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | /workout-sessions/:id/pause | Pausar e acumular tempo |
+| POST | /workout-sessions/:id/resume | Retomar sessão |
+| POST | /workout-sessions/:id/complete | Finalizar sessão |
+| POST | /workout-sessions/:id/cancel | Cancelar, preservando registros |
+
+O backend deve calcular elapsedSeconds. O frontend não deve enviar um tempo autoritativo.
+
+Transições permitidas:
+
+active -> paused | completed | cancelled
+paused -> active | completed | cancelled
+completed -> nenhuma
+cancelled -> nenhuma
+
+Deve existir apenas uma sessão active ou paused por usuário. Uma segunda tentativa retorna 409 Conflict.
+
+## 7. Exercícios dentro da sessão
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | /workout-sessions/:sessionId/exercises | Adicionar exercício durante a sessão |
+| PATCH | /workout-sessions/:sessionId/exercises/:id | Alterar posição ou descanso |
+| DELETE | /workout-sessions/:sessionId/exercises/:id | Remover exercício e suas séries |
+
+Payload:
+
+{
+  "exerciseId": "uuid",
+  "position": 3,
+  "restSeconds": 60
+}
+
+O backend busca nome, grupo muscular e tipo de registro no catálogo. O frontend não deve enviar esses valores como fonte confiável.
+
+Para manter o comportamento atual, a inclusão pode criar três séries vazias automaticamente.
+
+## 8. Séries e autosave
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | /workout-sessions/:sessionId/exercises/:exerciseId/sets | Adicionar série |
+| PUT | /workout-sessions/:sessionId/exercises/:exerciseId/sets/:id | Autosave idempotente da série |
+| PATCH | /workout-sessions/:sessionId/exercises/:exerciseId/sets/:id | Atualização parcial |
+| DELETE | /workout-sessions/:sessionId/exercises/:exerciseId/sets/:id | Remover série |
+
+Payload:
+
+{
+  "clientId": "uuid-gerado-no-frontend",
+  "position": 0,
+  "weightKg": 70,
+  "reps": 10,
+  "durationSeconds": 0,
+  "warmup": false,
+  "completed": true,
+  "rir": 2,
+  "notes": ""
+}
+
+Regras:
+
+- weightKg: 0 a 1500.
+- reps: 0 a 1000.
+- durationSeconds: mínimo 0.
+- rir: null ou 0 a 10.
+- Operações devem aceitar Idempotency-Key.
+- Adicionar ou salvar a mesma série offline duas vezes não pode duplicá-la.
+
+Esse grupo substitui os inserts, upserts e deletes diretos em exercise_sets presentes em actions.ts e set-editor.tsx.
+
+## 9. Medidas corporais
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /body-measurements | Histórico paginado |
+| GET | /body-measurements/:id | Detalhar registro |
+| POST | /body-measurements | Criar registro |
+| PATCH | /body-measurements/:id | Editar registro |
+| DELETE | /body-measurements/:id | Excluir registro |
+| GET | /body-measurements/export.csv | Exportar CSV |
+
+Payload:
+
+{
+  "clientId": "uuid",
+  "measuredAt": "2026-12-02",
+  "weightKg": 82.5,
+  "bodyFatPercent": 15.2,
+  "waistCm": 84,
+  "abdomenCm": 86,
+  "chestCm": 105,
+  "leftArmCm": 39,
+  "rightArmCm": 39.5,
+  "leftThighCm": 61,
+  "rightThighCm": 61,
+  "calfCm": 40
+}
+
+Todos os campos físicos são opcionais, mas pelo menos um deve ser informado.
+
+## 10. Dashboard, evolução e recordes
+
+Embora seja possível manter os cálculos no frontend inicialmente, o desenho definitivo deveria usar:
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /analytics/dashboard | KPIs da visão geral |
+| GET | /analytics/evolution | Pontos dos gráficos e resumo do período |
+| GET | /analytics/records | Recordes pessoais |
+| GET | /analytics/insights | Insights por regras |
+| GET | /analytics/exercises/:id/last-performance | Última execução do exercício |
+
+Dashboard:
+
+GET /analytics/dashboard?at=2026-12-02&timeZone=America/Fortaleza
+
+Evolução:
+
+GET /analytics/evolution
+  ?metric=volume
+  &from=2026-09-01
+  &to=2026-12-02
+  &exerciseId=uuid
+  &muscleGroupId=uuid
+  &planId=uuid
+  &measurement=waistCm
+  &timeZone=America/Fortaleza
+
+Valores de metric:
+
+volume
+load
+estimated1rm
+weight
+bmi
+bodyMeasurement
+frequency
+duration
+muscleVolume
+
+As regras devem reproduzir metrics.ts:
+
+- Volume: somente séries concluídas, efetivas e com carga.
+- 1RM: Epley, apenas 1–10 repetições.
+- Comparações semanais: mesmo ponto da semana anterior.
+- Sem percentual quando o valor anterior for zero.
+- Recordes de carga, repetições com mesma carga, volume e 1RM estimado.
+- Alterações no histórico devem aparecer imediatamente nos KPIs.
+
+## 11. Histórico, calendário e exportação
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /workout-sessions/calendar | Contagem de sessões concluídas por dia |
+| GET | /workout-sessions/export.csv | CSV com sessões, exercícios e séries |
+
+Calendário:
+
+GET /workout-sessions/calendar?month=2026-12&timeZone=America/Fortaleza
+
+Exportação:
+
+GET /workout-sessions/export.csv?from=2026-01-01&to=2026-12-31&planId=uuid
+
+## 12. Metas — fase posterior
+
+A tabela goals existe no banco atual, mas não é usada em nenhuma tela. Como o documento coloca metas após o MVP, estas rotas podem entrar na segunda fase:
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /goals | Listar metas com progresso calculado |
+| GET | /goals/:id | Detalhar meta |
+| POST | /goals | Criar meta |
+| PATCH | /goals/:id | Atualizar meta |
+| DELETE | /goals/:id | Excluir meta |
+
+Tipos:
+
+weight | load | sessions
+
+O progresso deve ser calculado a partir dos registros, não armazenado como valor definitivo.
+
+## 13. Sincronização offline — fase posterior
+
+O requisito de PWA pede sincronização segura e prevenção de duplicidade, mas isso ainda não está implementado no código atual (requisito-sistema.txt).
+
+| Método | Rota | Função |
+|---|---|---|
+| POST | /sync/batch | Aplicar operações offline idempotentes |
+
+Exemplo:
+
+{
+  "deviceId": "uuid",
+  "operations": [
+    {
+      "operationId": "uuid",
+      "type": "set.upsert",
+      "occurredAt": "2026-12-02T14:30:00Z",
+      "payload": {}
+    }
+  ]
+}
+
+## 14. Rotas operacionais
+
+| Método | Rota | Função |
+|---|---|---|
+| GET | /health | Processo disponível |
+| GET | /health/ready | Banco e dependências disponíveis |
+
+## Decisões importantes do backend
+
+- Preservar UUIDs.
+- Criar tabela própria de usuários; profiles.id deixa de depender de auth.users.
+- Todas as queries privadas recebem userId exclusivamente do JWT.
+- Usar transações em criação/edição de fichas e início de sessões.
+- Manter snapshots de exercício dentro das sessões para preservar o histórico.
+- DELETE de ficha e exercício significa arquivamento; DELETE de sessão significa exclusão com cascade.
+- Adicionar updatedAt e, idealmente, version nas entidades mutáveis para evitar conflito de autosave.
+- Padronizar erros como:
+
+{
+  "statusCode": 422,
+  "code": "VALIDATION_ERROR",
+  "message": "Dados inválidos",
+  "fields": {
+    "weeklyGoal": "Deve estar entre 1 e 7"
+  }
+}

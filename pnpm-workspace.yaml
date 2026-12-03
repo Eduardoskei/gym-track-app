@@ -1,0 +1,13 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+overrides:
+  shell-quote: ">=1.11.0"
+
+allowBuilds:
+  '@parcel/watcher': false
+  '@prisma/engines': true
+  bcrypt: true
+  esbuild: true
+  prisma: true

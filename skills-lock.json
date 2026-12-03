@@ -1,0 +1,54 @@
+{
+  "skills": {
+    "nestjs-architecture-principles": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "0d1ac031e348fad4c971f3f63b2845b46694f7d69bf3cf9f14dc5937cfcfd2c7",
+      "skillPath": "skills/nestjs-architecture-principles/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-code-audit": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "ef1f3885fccc94b0edd3e3f562ebb55f34ddfe233981071f295482707f7bd405",
+      "skillPath": "skills/nestjs-code-audit/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-feature-audit": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "ffe46b618950779dee83a6e5b04343da3a3d4169b22a32b3258d0741ebc2b27c",
+      "skillPath": "skills/nestjs-feature-audit/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-features-performance": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "fbe50912abf9a2f18955d758ed94401bdd7a71db53f51e7aa3dd3af05a9ffcc6",
+      "skillPath": "skills/nestjs-features-performance/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-git-commit-pr-message": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "0a396169f41738fe1bfe60953d1b22eb4d13016fbcca8d5cbd474568174ef54f",
+      "skillPath": "skills/nestjs-git-commit-pr-message/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-oop-design-patterns": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "3e23a959cab437499330428f1a80765c6ab01c15270282237866c81c0d4dfb9f",
+      "skillPath": "skills/nestjs-oop-design-patterns/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    },
+    "nestjs-professional-software-engineering": {
+      "commit": "1e46ee4dbfe0987625a54c198392869d56f284b4",
+      "computedHash": "a50f74ec8196ce702384821e4b1611edece91b796da0290007e91e9837b12bd7",
+      "skillPath": "skills/nestjs-professional-software-engineering/SKILL.md",
+      "source": "amirtaherkhani/nestjs-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

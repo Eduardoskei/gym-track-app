@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum RecordingType {
+  load
+  bodyweight
+  duration
+}
+enum SessionStatus {
+  active
+  paused
+  completed
+  cancelled
+}
+enum GoalKind {
+  weight
+  load
+  sessions
+}
+
+model User {
+  id String @id @default(uuid()) @db.Uuid
+  email String @unique @db.VarChar(320)
+  passwordHash String @map("password_hash")
+  emailVerifiedAt DateTime? @map("email_verified_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  profile Profile?
+  refreshTokens RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  plans WorkoutPlan[]
+  exercises Exercise[]
+  sessions WorkoutSession[]
+  measurements BodyMeasurement[]
+  goals Goal[]
+  @@map("users")
+}
+
+model RefreshToken {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  tokenHash String @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  revokedAt DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  tokenHash String @unique @map("token_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  usedAt DateTime? @map("used_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model Profile {
+  id String @id @db.Uuid
+  displayName String @default("") @map("display_name") @db.VarChar(120)
+  heightCm Decimal? @map("height_cm") @db.Decimal(5, 2)
+  birthDate DateTime? @map("birth_date") @db.Date
+  objective String? @default("Ganhar força") @db.VarChar(500)
+  weeklyGoal Int @default(4) @map("weekly_goal")
+  targetWeight Decimal? @map("target_weight") @db.Decimal(6, 2)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user User @relation(fields: [id], references: [id], onDelete: Cascade)
+  @@map("profiles")
+}
+
+model MuscleGroup {
+  id String @id @default(uuid()) @db.Uuid
+  name String @unique @db.VarChar(80)
+  primaryExercises Exercise[]
+  exerciseLinks ExerciseMuscleGroup[]
+  @@map("muscle_groups")
+}
+
+model Exercise {
+  id String @id @default(uuid()) @db.Uuid
+  userId String? @map("user_id") @db.Uuid
+  name String @db.VarChar(120)
+  description String? @default("")
+  muscleGroupId String? @map("muscle_group_id") @db.Uuid
+  equipment String @default("Barra") @db.VarChar(120)
+  exerciseType String @default("Composto") @map("exercise_type") @db.VarChar(80)
+  recordingType RecordingType @default(load) @map("recording_type")
+  archived Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  owner User? @relation(fields: [userId], references: [id], onDelete: Cascade)
+  muscleGroup MuscleGroup? @relation(fields: [muscleGroupId], references: [id])
+  muscles ExerciseMuscleGroup[]
+  planExercises WorkoutPlanExercise[]
+  sessionExercises WorkoutSessionExercise[]
+  goals Goal[]
+  @@index([userId, createdAt])
+  @@map("exercises")
+}
+
+model ExerciseMuscleGroup {
+  exerciseId String @map("exercise_id") @db.Uuid
+  muscleGroupId String @map("muscle_group_id") @db.Uuid
+  exercise Exercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  muscleGroup MuscleGroup @relation(fields: [muscleGroupId], references: [id])
+  @@id([exerciseId, muscleGroupId])
+  @@map("exercise_muscle_groups")
+}
+
+model WorkoutPlan {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  name String @db.VarChar(120)
+  description String @default("")
+  days Int[] @default([])
+  notes String @default("")
+  archived Boolean @default(false)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises WorkoutPlanExercise[]
+  sessions WorkoutSession[]
+  @@unique([id, userId])
+  @@index([userId, createdAt])
+  @@map("workout_plans")
+}
+
+model WorkoutPlanExercise {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  workoutPlanId String @map("workout_plan_id") @db.Uuid
+  exerciseId String @map("exercise_id") @db.Uuid
+  position Int @default(0)
+  plannedSets Int @default(3) @map("planned_sets")
+  plannedReps Int @default(12) @map("planned_reps")
+  plannedWeight Decimal? @map("planned_weight") @db.Decimal(7, 2)
+  restSeconds Int @default(60) @map("rest_seconds")
+  plan WorkoutPlan @relation(fields: [workoutPlanId, userId], references: [id, userId], onDelete: Cascade)
+  exercise Exercise @relation(fields: [exerciseId], references: [id])
+  @@index([workoutPlanId, position])
+  @@map("workout_plan_exercises")
+}
+
+model WorkoutSession {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  workoutPlanId String? @map("workout_plan_id") @db.Uuid
+  name String @db.VarChar(120)
+  status SessionStatus @default(active)
+  startedAt DateTime @default(now()) @map("started_at") @db.Timestamptz(6)
+  endedAt DateTime? @map("ended_at") @db.Timestamptz(6)
+  elapsedSeconds Int @default(0) @map("elapsed_seconds")
+  resumedAt DateTime? @default(now()) @map("resumed_at") @db.Timestamptz(6)
+  notes String @default("")
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan WorkoutPlan? @relation(fields: [workoutPlanId], references: [id], onDelete: SetNull)
+  exercises WorkoutSessionExercise[]
+  @@unique([id, userId])
+  @@index([userId, startedAt])
+  @@map("workout_sessions")
+}
+
+model WorkoutSessionExercise {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  workoutSessionId String @map("workout_session_id") @db.Uuid
+  exerciseId String? @map("exercise_id") @db.Uuid
+  name String @db.VarChar(120)
+  muscleGroup String @default("") @map("muscle_group")
+  recordingType RecordingType @default(load) @map("recording_type")
+  position Int @default(0)
+  restSeconds Int @default(60) @map("rest_seconds")
+  session WorkoutSession @relation(fields: [workoutSessionId, userId], references: [id, userId], onDelete: Cascade)
+  exercise Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  sets ExerciseSet[]
+  @@unique([id, userId])
+  @@index([workoutSessionId, position])
+  @@map("workout_session_exercises")
+}
+
+model ExerciseSet {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  workoutSessionExerciseId String @map("workout_session_exercise_id") @db.Uuid
+  clientId String? @map("client_id") @db.Uuid
+  position Int @default(0)
+  weightKg Decimal @default(0) @map("weight_kg") @db.Decimal(7, 2)
+  reps Int @default(0)
+  durationSeconds Int @default(0) @map("duration_seconds")
+  warmup Boolean @default(false)
+  completed Boolean @default(false)
+  rir Int?
+  notes String @default("")
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  exercise WorkoutSessionExercise @relation(fields: [workoutSessionExerciseId, userId], references: [id, userId], onDelete: Cascade)
+  @@unique([userId, clientId])
+  @@index([workoutSessionExerciseId, position])
+  @@map("exercise_sets")
+}
+
+model BodyMeasurement {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  clientId String? @map("client_id") @db.Uuid
+  measuredAt DateTime @default(now()) @map("measured_at") @db.Date
+  weightKg Decimal? @map("weight_kg") @db.Decimal(6, 2)
+  bodyFatPercent Decimal? @map("body_fat_percent") @db.Decimal(5, 2)
+  waistCm Decimal? @map("waist_cm") @db.Decimal(6, 2)
+  abdomenCm Decimal? @map("abdomen_cm") @db.Decimal(6, 2)
+  chestCm Decimal? @map("chest_cm") @db.Decimal(6, 2)
+  leftArmCm Decimal? @map("left_arm_cm") @db.Decimal(6, 2)
+  rightArmCm Decimal? @map("right_arm_cm") @db.Decimal(6, 2)
+  leftThighCm Decimal? @map("left_thigh_cm") @db.Decimal(6, 2)
+  rightThighCm Decimal? @map("right_thigh_cm") @db.Decimal(6, 2)
+  calfCm Decimal? @map("calf_cm") @db.Decimal(6, 2)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, clientId])
+  @@index([userId, measuredAt])
+  @@map("body_measurements")
+}
+
+model Goal {
+  id String @id @default(uuid()) @db.Uuid
+  userId String @map("user_id") @db.Uuid
+  name String @db.VarChar(120)
+  kind GoalKind
+  exerciseId String? @map("exercise_id") @db.Uuid
+  initialValue Decimal @default(0) @map("initial_value") @db.Decimal(9, 2)
+  targetValue Decimal @map("target_value") @db.Decimal(9, 2)
+  deadline DateTime? @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercise Exercise? @relation(fields: [exerciseId], references: [id], onDelete: SetNull)
+  @@map("goals")
+}
