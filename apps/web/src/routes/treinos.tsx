@@ -14,7 +14,12 @@ import {
   Trash2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useGym } from "@/features/gymtrack/context";
 import {
   archiveExercise,
@@ -28,7 +33,8 @@ import type { Exercise, Plan } from "@/features/gymtrack/types";
 import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
 
 export const Route = createFileRoute("/treinos")({
-  head: () => pageMeta("Treinos", "Crie fichas e gerencie seu catálogo de exercícios."),
+  head: () =>
+    pageMeta("Treinos", "Crie fichas e gerencie seu catálogo de exercícios."),
   component: Workouts,
 });
 
@@ -47,19 +53,26 @@ function Workouts() {
   const [tab, setTab] = useState<"plans" | "exercises">("plans");
   const [query, setQuery] = useState("");
   const [editingPlan, setEditingPlan] = useState<Plan | "new" | null>(null);
-  const [editingExercise, setEditingExercise] = useState<Exercise | "new" | null>(null);
+  const [editingExercise, setEditingExercise] = useState<
+    Exercise | "new" | null
+  >(null);
 
   if (gym.loading) return <Loading />;
   if (!gym.user) {
     return (
       <div className="page-body">
-        <PageHead title="Treinos" subtitle="Monte fichas e personalize seus exercícios." />
+        <PageHead
+          title="Treinos"
+          subtitle="Monte fichas e personalize seus exercícios."
+        />
         <Empty
           icon={Dumbbell}
           title="Entre para criar seus treinos"
           description="Suas fichas e exercícios ficam protegidos na sua conta."
         >
-          <Button onClick={() => gym.setAuthOpen(true)}>Entrar no GymTrack</Button>
+          <Button onClick={() => gym.setAuthOpen(true)}>
+            Entrar no GymTrack
+          </Button>
         </Empty>
       </div>
     );
@@ -67,7 +80,9 @@ function Workouts() {
 
   const plans = gym.data.plans.filter((plan) => !plan.archived);
   const exercises = gym.exercises.filter((exercise) =>
-    `${exercise.name} ${exercise.equipment}`.toLowerCase().includes(query.toLowerCase()),
+    `${exercise.name} ${exercise.equipment}`
+      .toLowerCase()
+      .includes(query.toLowerCase()),
   );
 
   return (
@@ -77,7 +92,9 @@ function Workouts() {
         subtitle="Planeje suas fichas e mantenha um catálogo que combina com sua rotina."
       >
         <Button
-          onClick={() => (tab === "plans" ? setEditingPlan("new") : setEditingExercise("new"))}
+          onClick={() =>
+            tab === "plans" ? setEditingPlan("new") : setEditingExercise("new")
+          }
         >
           <Plus /> {tab === "plans" ? "Nova ficha" : "Novo exercício"}
         </Button>
@@ -115,21 +132,26 @@ function Workouts() {
                     <span className="list-icon">
                       <Dumbbell />
                     </span>
-                    <span className="badge-muted">{planned.length} exercícios</span>
+                    <span className="badge-muted">
+                      {planned.length} exercícios
+                    </span>
                   </div>
                   <h2>{plan.name}</h2>
                   <p>{plan.description || "Sem descrição."}</p>
                   <div className="plan-exercises">
                     {planned.slice(0, 4).map((item) => (
                       <p key={item.id}>
-                        {gym.exercises.find((exercise) => exercise.id === item.exercise_id)?.name ??
-                          "Exercício arquivado"}
+                        {gym.exercises.find(
+                          (exercise) => exercise.id === item.exercise_id,
+                        )?.name ?? "Exercício arquivado"}
                         <span className="float-right">
                           {item.planned_sets}×{item.planned_reps}
                         </span>
                       </p>
                     ))}
-                    {planned.length > 4 && <p>+ {planned.length - 4} exercícios</p>}
+                    {planned.length > 4 && (
+                      <p>+ {planned.length - 4} exercícios</p>
+                    )}
                   </div>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" onClick={() => setEditingPlan(plan)}>
@@ -165,8 +187,13 @@ function Workouts() {
                       variant="ghost"
                       aria-label={`Arquivar ${plan.name}`}
                       onClick={() => {
-                        if (window.confirm(`Arquivar a ficha “${plan.name}”?`)) {
-                          void gym.run(() => archivePlan(plan.id, gym.user!.id), "Ficha arquivada");
+                        if (
+                          window.confirm(`Arquivar a ficha “${plan.name}”?`)
+                        ) {
+                          void gym.run(
+                            () => archivePlan(plan.id, gym.user!.id),
+                            "Ficha arquivada",
+                          );
                         }
                       }}
                     >
@@ -236,9 +263,14 @@ function Workouts() {
                           variant="ghost"
                           aria-label={`Arquivar ${exercise.name}`}
                           onClick={() => {
-                            if (window.confirm(`Arquivar o exercício “${exercise.name}”?`)) {
+                            if (
+                              window.confirm(
+                                `Arquivar o exercício “${exercise.name}”?`,
+                              )
+                            ) {
                               void gym.run(
-                                () => archiveExercise(exercise.id, gym.user!.id),
+                                () =>
+                                  archiveExercise(exercise.id, gym.user!.id),
                                 "Exercício arquivado",
                               );
                             }
@@ -281,7 +313,13 @@ function Workouts() {
   );
 }
 
-function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => void }) {
+function PlanDialog({
+  plan,
+  onClose,
+}: {
+  plan: Plan | undefined;
+  onClose: () => void;
+}) {
   const gym = useGym();
   const initial = useMemo<PlannedExercise[]>(
     () =>
@@ -305,7 +343,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
 
   const update = (index: number, patch: Partial<PlannedExercise>) =>
     setItems((current) =>
-      current.map((item, itemIndex) => (itemIndex === index ? { ...item, ...patch } : item)),
+      current.map((item, itemIndex) =>
+        itemIndex === index ? { ...item, ...patch } : item,
+      ),
     );
   const move = (index: number, direction: -1 | 1) =>
     setItems((current) => {
@@ -322,7 +362,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="mobile-dialog max-w-3xl max-h-[90dvh] overflow-y-auto">
         <DialogTitle>{plan ? "Editar ficha" : "Nova ficha"}</DialogTitle>
-        <DialogDescription>Defina o plano. Sessões antigas não serão alteradas.</DialogDescription>
+        <DialogDescription>
+          Defina o plano. Sessões antigas não serão alteradas.
+        </DialogDescription>
         <form
           className="form-stack"
           onSubmit={async (event) => {
@@ -391,7 +433,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
             <div className="panel-head">
               <div>
                 <h3 className="panel-title">Exercícios</h3>
-                <p className="panel-subtitle">A ordem abaixo será usada durante o treino.</p>
+                <p className="panel-subtitle">
+                  A ordem abaixo será usada durante o treino.
+                </p>
               </div>
             </div>
             <div className="flex gap-2">
@@ -431,8 +475,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
               <div className="planned-row" key={`${item.exercise_id}-${index}`}>
                 <div className="planned-name">
                   <strong>
-                    {gym.exercises.find((exercise) => exercise.id === item.exercise_id)?.name ??
-                      "Exercício"}
+                    {gym.exercises.find(
+                      (exercise) => exercise.id === item.exercise_id,
+                    )?.name ?? "Exercício"}
                   </strong>
                   <span>#{index + 1}</span>
                 </div>
@@ -446,7 +491,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
                     max={20}
                     value={item.planned_sets}
                     onChange={(event) =>
-                      update(index, { planned_sets: Number(event.target.value) })
+                      update(index, {
+                        planned_sets: Number(event.target.value),
+                      })
                     }
                   />
                 </label>
@@ -460,7 +507,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
                     max={100}
                     value={item.planned_reps}
                     onChange={(event) =>
-                      update(index, { planned_reps: Number(event.target.value) })
+                      update(index, {
+                        planned_reps: Number(event.target.value),
+                      })
                     }
                   />
                 </label>
@@ -476,7 +525,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
                     onChange={(event) =>
                       update(index, {
                         planned_weight:
-                          event.target.value === "" ? null : Number(event.target.value),
+                          event.target.value === ""
+                            ? null
+                            : Number(event.target.value),
                       })
                     }
                   />
@@ -491,7 +542,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
                     max={600}
                     value={item.rest_seconds}
                     onChange={(event) =>
-                      update(index, { rest_seconds: Number(event.target.value) })
+                      update(index, {
+                        rest_seconds: Number(event.target.value),
+                      })
                     }
                   />
                 </label>
@@ -522,7 +575,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
                     variant="ghost"
                     aria-label="Remover exercício"
                     onClick={() =>
-                      setItems((current) => current.filter((_, itemIndex) => itemIndex !== index))
+                      setItems((current) =>
+                        current.filter((_, itemIndex) => itemIndex !== index),
+                      )
                     }
                   >
                     <Trash2 />
@@ -531,7 +586,9 @@ function PlanDialog({ plan, onClose }: { plan: Plan | undefined; onClose: () => 
               </div>
             ))}
             {!items.length && (
-              <div className="builder-empty">Adicione pelo menos um exercício.</div>
+              <div className="builder-empty">
+                Adicione pelo menos um exercício.
+              </div>
             )}
           </div>
           <label>
@@ -568,14 +625,20 @@ function ExerciseDialog({
   const linked = gym.exerciseMuscles
     .filter((item) => item.exercise_id === exercise?.id)
     .map((item) => item.muscle_group_id);
-  const [primary, setPrimary] = useState(exercise?.muscle_group_id ?? gym.muscles[0]?.id ?? "");
-  const [secondary, setSecondary] = useState(linked.filter((id) => id !== primary));
+  const [primary, setPrimary] = useState(
+    exercise?.muscle_group_id ?? gym.muscles[0]?.id ?? "",
+  );
+  const [secondary, setSecondary] = useState(
+    linked.filter((id) => id !== primary),
+  );
   const [busy, setBusy] = useState(false);
 
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="mobile-dialog max-w-xl max-h-[90dvh] overflow-y-auto">
-        <DialogTitle>{exercise ? "Editar exercício" : "Novo exercício"}</DialogTitle>
+        <DialogTitle>
+          {exercise ? "Editar exercício" : "Novo exercício"}
+        </DialogTitle>
         <DialogDescription>
           Exercícios personalizados ficam disponíveis apenas para você.
         </DialogDescription>
@@ -592,7 +655,9 @@ function ExerciseDialog({
               secondary_muscle_ids: secondary,
               equipment: String(form.get("equipment")),
               exercise_type: String(form.get("exercise_type")),
-              recording_type: String(form.get("recording_type")) as ExerciseInput["recording_type"],
+              recording_type: String(
+                form.get("recording_type"),
+              ) as ExerciseInput["recording_type"],
             };
             const ok = await gym.run(
               () => saveExercise(gym.user!.id, input, exercise?.id),
@@ -620,7 +685,9 @@ function ExerciseDialog({
                 value={primary}
                 onChange={(event) => {
                   setPrimary(event.target.value);
-                  setSecondary((current) => current.filter((id) => id !== event.target.value));
+                  setSecondary((current) =>
+                    current.filter((id) => id !== event.target.value),
+                  );
                 }}
               >
                 {gym.muscles.map((muscle) => (

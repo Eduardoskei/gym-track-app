@@ -1,10 +1,16 @@
 import { startOfWeek, addDays, format, isWithinInterval } from "date-fns";
 import type { SetRecord, Session, Snapshot, SessionExercise } from "./types";
 export const number = (value: number, digits = 0) =>
-  new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(value);
+  new Intl.NumberFormat("pt-BR", { maximumFractionDigits: digits }).format(
+    value,
+  );
 export const dateLabel = (value: string | Date) =>
   format(
-    new Date(typeof value === "string" && value.length === 10 ? `${value}T12:00:00` : value),
+    new Date(
+      typeof value === "string" && value.length === 10
+        ? `${value}T12:00:00`
+        : value,
+    ),
     "dd/MM/yyyy",
   );
 export function volume(
@@ -14,15 +20,25 @@ export function volume(
   if (recordingType === "duration") return 0;
   return sets.reduce(
     (sum, set) =>
-      sum + (set.completed && !set.warmup && set.weight_kg > 0 ? set.weight_kg * set.reps : 0),
+      sum +
+      (set.completed && !set.warmup && set.weight_kg > 0
+        ? set.weight_kg * set.reps
+        : 0),
     0,
   );
 }
 export function epley(weight: number, reps: number) {
-  return weight > 0 && reps >= 1 && reps <= 10 ? weight * (1 + reps / 30) : null;
+  return weight > 0 && reps >= 1 && reps <= 10
+    ? weight * (1 + reps / 30)
+    : null;
 }
-export function bmi(weight: number | null | undefined, height: number | null | undefined) {
-  return weight && height && weight > 0 && height > 0 ? weight / (height / 100) ** 2 : null;
+export function bmi(
+  weight: number | null | undefined,
+  height: number | null | undefined,
+) {
+  return weight && height && weight > 0 && height > 0
+    ? weight / (height / 100) ** 2
+    : null;
 }
 export function variation(current: number, previous: number) {
   return previous > 0 ? ((current - previous) / previous) * 100 : null;
@@ -31,7 +47,10 @@ export function elapsed(session: Session, now = Date.now()) {
   return (
     session.elapsed_seconds +
     (session.status === "active" && session.resumed_at
-      ? Math.max(0, Math.floor((now - new Date(session.resumed_at).getTime()) / 1000))
+      ? Math.max(
+          0,
+          Math.floor((now - new Date(session.resumed_at).getTime()) / 1000),
+        )
       : 0)
   );
 }
@@ -50,19 +69,30 @@ export function exerciseSets(data: Snapshot, exercise: SessionExercise) {
     .sort((a, b) => a.position - b.position);
 }
 export function sessionStats(data: Snapshot, session: Session) {
-  const exercises = data.sessionExercises.filter((e) => e.workout_session_id === session.id);
-  const sets = exercises.flatMap((e) => exerciseSets(data, e)).filter((s) => s.completed);
+  const exercises = data.sessionExercises.filter(
+    (e) => e.workout_session_id === session.id,
+  );
+  const sets = exercises
+    .flatMap((e) => exerciseSets(data, e))
+    .filter((s) => s.completed);
   return {
-    volume: exercises.reduce((sum, e) => sum + volume(exerciseSets(data, e), e.recording_type), 0),
+    volume: exercises.reduce(
+      (sum, e) => sum + volume(exerciseSets(data, e), e.recording_type),
+      0,
+    ),
     sets: sets.length,
     reps: sets.reduce((sum, s) => sum + s.reps, 0),
-    exercises: exercises.filter((e) => exerciseSets(data, e).some((s) => s.completed)).length,
+    exercises: exercises.filter((e) =>
+      exerciseSets(data, e).some((s) => s.completed),
+    ).length,
     minutes: elapsed(session) / 60,
   };
 }
 export function periodStats(data: Snapshot, start: Date, end: Date) {
   const sessions = data.sessions.filter(
-    (s) => s.status === "completed" && isWithinInterval(new Date(s.started_at), { start, end }),
+    (s) =>
+      s.status === "completed" &&
+      isWithinInterval(new Date(s.started_at), { start, end }),
   );
   return {
     sessions,
@@ -86,8 +116,13 @@ export function weekStats(data: Snapshot, now = new Date()) {
   };
 }
 export function records(data: Snapshot) {
-  const result: { sessionId: string; name: string; weight: number; reps: number; type: string }[] =
-    [];
+  const result: {
+    sessionId: string;
+    name: string;
+    weight: number;
+    reps: number;
+    type: string;
+  }[] = [];
   const best = new Map<
     string,
     { weight: number; oneRm: number; volume: number; reps: Map<number, number> }
@@ -96,7 +131,8 @@ export function records(data: Snapshot) {
     .filter((s) => s.status === "completed")
     .sort((a, b) => a.started_at.localeCompare(b.started_at))) {
     for (const exercise of data.sessionExercises.filter(
-      (e) => e.workout_session_id === session.id && e.recording_type !== "duration",
+      (e) =>
+        e.workout_session_id === session.id && e.recording_type !== "duration",
     )) {
       const key = exercise.exercise_id ?? exercise.name;
       const prior = best.get(key);
@@ -120,7 +156,10 @@ export function records(data: Snapshot) {
             reps: set.reps,
             type: "Carga",
           };
-        else if (prior?.reps.has(set.weight_kg) && set.reps > (prior.reps.get(set.weight_kg) ?? 0))
+        else if (
+          prior?.reps.has(set.weight_kg) &&
+          set.reps > (prior.reps.get(set.weight_kg) ?? 0)
+        )
           award ??= {
             sessionId: session.id,
             name: exercise.name,
@@ -139,7 +178,10 @@ export function records(data: Snapshot) {
           };
         next.weight = Math.max(next.weight, set.weight_kg);
         next.oneRm = Math.max(next.oneRm, estimate ?? 0);
-        next.reps.set(set.weight_kg, Math.max(next.reps.get(set.weight_kg) ?? 0, set.reps));
+        next.reps.set(
+          set.weight_kg,
+          Math.max(next.reps.get(set.weight_kg) ?? 0, set.reps),
+        );
       }
       if (prior && total > prior.volume && sets[0])
         award ??= {
@@ -156,13 +198,22 @@ export function records(data: Snapshot) {
   }
   return result;
 }
-export function downloadCsv(filename: string, rows: (string | number | null)[][]) {
+export function downloadCsv(
+  filename: string,
+  rows: (string | number | null)[][],
+) {
   const text =
     "\uFEFF" +
     rows
-      .map((row) => row.map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`).join(";"))
+      .map((row) =>
+        row
+          .map((cell) => `"${String(cell ?? "").replaceAll('"', '""')}"`)
+          .join(";"),
+      )
       .join("\r\n");
-  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8;" }));
+  const url = URL.createObjectURL(
+    new Blob([text], { type: "text/csv;charset=utf-8;" }),
+  );
   const link = document.createElement("a");
   link.href = url;
   link.download = filename;

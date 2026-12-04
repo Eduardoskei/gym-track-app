@@ -10,7 +10,9 @@ interface AuthResponse {
   user?: ApiUser;
 }
 
-const apiBaseUrl = (import.meta.env["VITE_API_URL"] || "http://localhost:3001").replace(/\/+$/, "");
+const apiBaseUrl = (
+  import.meta.env["VITE_API_URL"] || "http://localhost:3001"
+).replace(/\/+$/, "");
 
 export const api = axios.create({
   baseURL: apiBaseUrl,
@@ -28,7 +30,9 @@ export function setAccessToken(token: string | null) {
 export async function refreshAccessToken(): Promise<string | null> {
   if (!refreshRequest) {
     refreshRequest = axios
-      .post<AuthResponse>(`${apiBaseUrl}/auth/refresh`, undefined, { withCredentials: true })
+      .post<AuthResponse>(`${apiBaseUrl}/auth/refresh`, undefined, {
+        withCredentials: true,
+      })
       .then(({ data }) => {
         setAccessToken(data.accessToken);
         return data.accessToken;
@@ -52,12 +56,18 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
 api.interceptors.response.use(
   (response) => response,
   async (error: unknown) => {
-    if (!axios.isAxiosError(error) || error.response?.status !== 401) throw error;
+    if (!axios.isAxiosError(error) || error.response?.status !== 401)
+      throw error;
 
     const request = error.config as
-      (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined;
+      | (InternalAxiosRequestConfig & { _retried?: boolean })
+      | undefined;
     const url = request?.url ?? "";
-    if (!request || request._retried || /\/auth\/(login|register|refresh|logout)$/.test(url)) {
+    if (
+      !request ||
+      request._retried ||
+      /\/auth\/(login|register|refresh|logout)$/.test(url)
+    ) {
       throw error;
     }
 
@@ -70,12 +80,19 @@ api.interceptors.response.use(
 );
 
 export async function login(email: string, password: string) {
-  const { data } = await api.post<AuthResponse>("/auth/login", { email, password });
+  const { data } = await api.post<AuthResponse>("/auth/login", {
+    email,
+    password,
+  });
   setAccessToken(data.accessToken);
   return data.user!;
 }
 
-export async function register(displayName: string, email: string, password: string) {
+export async function register(
+  displayName: string,
+  email: string,
+  password: string,
+) {
   const { data } = await api.post<AuthResponse>("/auth/register", {
     displayName,
     email,

@@ -1,13 +1,19 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { api } from "@/lib/api";
-import { saveMeasurement, savePlan, saveSet } from "@/features/gymtrack/actions";
+import {
+  saveMeasurement,
+  savePlan,
+  saveSet,
+} from "@/features/gymtrack/actions";
 import type { SetRecord } from "@/features/gymtrack/types";
 
 afterEach(() => vi.restoreAllMocks());
 
 describe("GymTrack API actions", () => {
   it("maps a workout plan to the API's camelCase contract", async () => {
-    const post = vi.spyOn(api, "post").mockResolvedValue({ data: { id: "plan-1" } } as never);
+    const post = vi
+      .spyOn(api, "post")
+      .mockResolvedValue({ data: { id: "plan-1" } } as never);
 
     await savePlan({
       name: "Treino A",

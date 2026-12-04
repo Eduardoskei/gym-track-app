@@ -27,7 +27,10 @@ const dateOnlyFields = new Set(["birth_date", "measured_at"]);
 function normalizeRow<T>(row: Record<string, unknown>): T {
   return Object.fromEntries(
     Object.entries(row).map(([key, value]) => {
-      const snakeKey = key.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+      const snakeKey = key.replace(
+        /[A-Z]/g,
+        (letter) => `_${letter.toLowerCase()}`,
+      );
       const normalized =
         typeof value === "string" && decimalFields.has(snakeKey) && value !== ""
           ? Number(value)
@@ -48,23 +51,31 @@ export async function getCatalog(): Promise<Catalog> {
   return {
     exercises: data.exercises.map((row) => normalizeRow<Exercise>(row)),
     muscles: data.muscles.map((row) => normalizeRow<MuscleGroup>(row)),
-    exerciseMuscles: data.exerciseMuscles.map((row) => normalizeRow<ExerciseMuscleGroup>(row)),
+    exerciseMuscles: data.exerciseMuscles.map((row) =>
+      normalizeRow<ExerciseMuscleGroup>(row),
+    ),
   };
 }
 
-export async function getSnapshot(): Promise<Snapshot & { customExercises: Exercise[] }> {
+export async function getSnapshot(): Promise<
+  Snapshot & { customExercises: Exercise[] }
+> {
   const { data } = await api.get<Record<string, unknown>>("/me/snapshot");
   const rows = <T>(key: string) =>
     (data[key] as Record<string, unknown>[]).map((row) => normalizeRow<T>(row));
   return {
     profile: data["profile"]
-      ? normalizeRow<Snapshot["profile"]>(data["profile"] as Record<string, unknown>)
+      ? normalizeRow<Snapshot["profile"]>(
+          data["profile"] as Record<string, unknown>,
+        )
       : null,
     plans: rows<Snapshot["plans"][number]>("plans"),
     planExercises: rows<Snapshot["planExercises"][number]>("planExercises"),
-    exerciseMuscles: rows<Snapshot["exerciseMuscles"][number]>("exerciseMuscles"),
+    exerciseMuscles:
+      rows<Snapshot["exerciseMuscles"][number]>("exerciseMuscles"),
     sessions: rows<Snapshot["sessions"][number]>("sessions"),
-    sessionExercises: rows<Snapshot["sessionExercises"][number]>("sessionExercises"),
+    sessionExercises:
+      rows<Snapshot["sessionExercises"][number]>("sessionExercises"),
     sets: rows<Snapshot["sets"][number]>("sets"),
     measurements: rows<Snapshot["measurements"][number]>("measurements"),
     customExercises: rows<Exercise>("customExercises"),

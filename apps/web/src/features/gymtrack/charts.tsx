@@ -48,7 +48,10 @@ export function Chart({
       <CartesianGrid stroke="var(--chart-grid)" vertical={false} />
       <XAxis dataKey="label" tickLine={false} axisLine={false} />
       <YAxis tickLine={false} axisLine={false} width={42} />
-      <Tooltip content={<Tip unit={unit} />} cursor={{ fill: "var(--muted)" }} />
+      <Tooltip
+        content={<Tip unit={unit} />}
+        cursor={{ fill: "var(--muted)" }}
+      />
     </>
   );
   return (
@@ -74,7 +77,11 @@ export function Chart({
           ) : (
             <BarChart data={data}>
               {common}
-              <Bar dataKey="value" fill="var(--primary)" radius={[4, 4, 0, 0]} />
+              <Bar
+                dataKey="value"
+                fill="var(--primary)"
+                radius={[4, 4, 0, 0]}
+              />
             </BarChart>
           )}
         </ResponsiveContainer>

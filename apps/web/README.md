@@ -49,7 +49,7 @@ Execute a partir da raiz do monorepo:
 ```sh
 pnpm --filter web dev
 pnpm --filter web build
-pnpm --filter web lint
+pnpm lint:web
 pnpm --filter web check-types
 pnpm --filter web test
 ```

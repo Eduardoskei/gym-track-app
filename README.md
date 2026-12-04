@@ -4,14 +4,15 @@ Aplicação web para registrar treinos, acompanhar medidas corporais e analisar 
 
 ## Aplicações
 
-| Caminho | Descrição |
-| --- | --- |
-| `apps/web` | Interface React com TanStack Start, TanStack Router, TanStack Query e Tailwind CSS. |
-| `apps/api` | API NestJS com autenticação JWT, PostgreSQL e Prisma. |
-| `packages/ui` | Pacote inicial de componentes React; ainda não integrado ao frontend principal. |
-| `packages/eslint-config` | Configurações compartilhadas do ESLint. |
-| `packages/typescript-config` | Configurações compartilhadas do TypeScript. |
-| `docs` | Requisitos do produto e contrato de rotas de referência. |
+| Caminho                      | Descrição                                                                           |
+| ---------------------------- | ----------------------------------------------------------------------------------- |
+| `apps/web`                   | Interface React com TanStack Start, TanStack Router, TanStack Query e Tailwind CSS. |
+| `apps/api`                   | API NestJS com autenticação JWT, PostgreSQL e Prisma.                               |
+| `packages/ui`                | Pacote inicial de componentes React; ainda não integrado ao frontend principal.     |
+| `packages/typescript-config` | Configurações compartilhadas do TypeScript.                                         |
+| `docs`                       | Requisitos do produto e contrato de rotas de referência.                            |
+
+O Biome centraliza lint e formatação no arquivo `biome.json` da raiz.
 
 O frontend se comunica com a API própria. A API usa access tokens Bearer e refresh tokens em cookie HttpOnly; os dados de treino e perfil são persistidos no PostgreSQL.
 
@@ -65,10 +66,10 @@ Para executar um script em um único serviço, use `pnpm --filter <pacote> <scri
 
 ```sh
 pnpm --filter web test
-pnpm --filter api lint
+pnpm lint:api
 ```
 
-Os scripts disponíveis em `web` e `api` incluem `dev`, `build`, `lint`, `check-types` e `test`.
+Os scripts disponíveis em `web` e `api` incluem `dev`, `build`, `check-types` e `test`. Para lint, use `pnpm lint:api` ou `pnpm lint:web` na raiz.
 
 ## Funcionalidades atuais
 

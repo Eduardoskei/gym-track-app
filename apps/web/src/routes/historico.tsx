@@ -4,11 +4,22 @@ import { addDays, format, startOfMonth, startOfWeek } from "date-fns";
 import { ptBR } from "date-fns/locale";
 import { CalendarDays, Download, Edit3, Search, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useGym } from "@/features/gymtrack/context";
 import { deleteSession, saveSessionDetails } from "@/features/gymtrack/actions";
 import { SetRow } from "@/features/gymtrack/set-editor";
-import { ConfirmDelete, Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
+import {
+  ConfirmDelete,
+  Empty,
+  Loading,
+  PageHead,
+  pageMeta,
+} from "@/features/gymtrack/ui";
 import {
   dateLabel,
   downloadCsv,
@@ -20,7 +31,8 @@ import {
 import type { Session } from "@/features/gymtrack/types";
 
 export const Route = createFileRoute("/historico")({
-  head: () => pageMeta("Histórico", "Consulte, edite e exporte suas sessões de treino."),
+  head: () =>
+    pageMeta("Histórico", "Consulte, edite e exporte suas sessões de treino."),
   component: History,
 });
 
@@ -36,7 +48,10 @@ function History() {
   if (!gym.user)
     return (
       <div className="page-body">
-        <PageHead title="Histórico" subtitle="Todas as sessões e séries registradas." />
+        <PageHead
+          title="Histórico"
+          subtitle="Todas as sessões e séries registradas."
+        />
         <Empty
           icon={CalendarDays}
           title="Entre para acessar seu histórico"
@@ -45,7 +60,9 @@ function History() {
       </div>
     );
 
-  const all = gym.data.sessions.filter((session) => session.status === "completed");
+  const all = gym.data.sessions.filter(
+    (session) => session.status === "completed",
+  );
   const list = all.filter(
     (session) =>
       session.name.toLowerCase().includes(query.toLowerCase()) &&
@@ -90,7 +107,10 @@ function History() {
 
   return (
     <div className="page-body">
-      <PageHead title="Histórico" subtitle="Revise sessões, corrija séries e exporte seus dados.">
+      <PageHead
+        title="Histórico"
+        subtitle="Revise sessões, corrija séries e exporte seus dados."
+      >
         <Button variant="outline" disabled={!list.length} onClick={exportCsv}>
           <Download /> Exportar CSV
         </Button>
@@ -117,7 +137,12 @@ function History() {
             onSelect={(value) => setDate(value === date ? "" : value)}
           />
           {date && (
-            <Button className="w-full" variant="ghost" size="sm" onClick={() => setDate("")}>
+            <Button
+              className="w-full"
+              variant="ghost"
+              size="sm"
+              onClick={() => setDate("")}
+            >
               <X /> Limpar dia selecionado
             </Button>
           )}
@@ -157,19 +182,20 @@ function History() {
               return (
                 <article className="history-row" key={session.id}>
                   <span className="history-date">
-                    <strong>{format(new Date(session.started_at), "dd")}</strong>
+                    <strong>
+                      {format(new Date(session.started_at), "dd")}
+                    </strong>
                     <small>
-                      {format(new Date(session.started_at), "MMM", { locale: ptBR }).replace(
-                        ".",
-                        "",
-                      )}
+                      {format(new Date(session.started_at), "MMM", {
+                        locale: ptBR,
+                      }).replace(".", "")}
                     </small>
                   </span>
                   <div className="list-info">
                     <h3>{session.name}</h3>
                     <p>
-                      {number(stats.minutes)} min · {stats.exercises} exercícios · {stats.sets}{" "}
-                      séries · {stats.reps} repetições
+                      {number(stats.minutes)} min · {stats.exercises} exercícios
+                      · {stats.sets} séries · {stats.reps} repetições
                     </p>
                     {prs > 0 && (
                       <span className="badge-green">
@@ -211,7 +237,13 @@ function History() {
           )}
         </section>
       </div>
-      {detail && <SessionDetail key={detail.id} session={detail} onClose={() => setDetail(null)} />}
+      {detail && (
+        <SessionDetail
+          key={detail.id}
+          session={detail}
+          onClose={() => setDetail(null)}
+        />
+      )}
       <ConfirmDelete
         open={Boolean(deleting)}
         title={`Excluir ${deleting?.name ?? "sessão"}?`}
@@ -219,11 +251,7 @@ function History() {
         onConfirm={() => {
           const id = deleting?.id;
           setDeleting(null);
-          if (id)
-            void gym.run(
-              () => deleteSession(id),
-              "Sessão excluída",
-            );
+          if (id) void gym.run(() => deleteSession(id), "Sessão excluída");
         }}
       />
     </div>
@@ -280,7 +308,13 @@ function MonthCalendar({
   );
 }
 
-function SessionDetail({ session, onClose }: { session: Session; onClose: () => void }) {
+function SessionDetail({
+  session,
+  onClose,
+}: {
+  session: Session;
+  onClose: () => void;
+}) {
   const gym = useGym();
   const [name, setName] = useState(session.name);
   const [notes, setNotes] = useState(session.notes);
@@ -294,8 +328,8 @@ function SessionDetail({ session, onClose }: { session: Session; onClose: () => 
       <DialogContent className="mobile-dialog max-w-4xl max-h-[92dvh] overflow-y-auto">
         <DialogTitle>Detalhes da sessão</DialogTitle>
         <DialogDescription>
-          {dateLabel(session.started_at)} · {number(stats.minutes)} min · {number(stats.volume)} kg
-          de volume
+          {dateLabel(session.started_at)} · {number(stats.minutes)} min ·{" "}
+          {number(stats.volume)} kg de volume
         </DialogDescription>
         <div className="form-grid">
           <label>
@@ -318,12 +352,15 @@ function SessionDetail({ session, onClose }: { session: Session; onClose: () => 
         <div className="history-exercises">
           {exercises.map((exercise) => {
             const sets = exerciseSets(gym.data, exercise);
-            const unit = exercise.recording_type === "duration" ? "Segundos" : "Carga";
+            const unit =
+              exercise.recording_type === "duration" ? "Segundos" : "Carga";
             return (
               <section className="session-exercise" key={exercise.id}>
                 <div className="exercise-log-head">
                   <div>
-                    <span className="badge-muted">{exercise.muscle_group || "Exercício"}</span>
+                    <span className="badge-muted">
+                      {exercise.muscle_group || "Exercício"}
+                    </span>
                     <h2>{exercise.name}</h2>
                   </div>
                 </div>
@@ -343,7 +380,9 @@ function SessionDetail({ session, onClose }: { session: Session; onClose: () => 
                     unitLabel={unit}
                     sessionId={session.id}
                     exerciseId={exercise.id}
-                    readOnly={session.status !== "active" && session.status !== "paused"}
+                    readOnly={
+                      session.status !== "active" && session.status !== "paused"
+                    }
                   />
                 ))}
               </section>

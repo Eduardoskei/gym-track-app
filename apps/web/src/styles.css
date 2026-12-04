@@ -1,6 +1,6 @@
 @import "tailwindcss" source(none);
-@source "../src";
 @import "tw-animate-css";
+@source "../src";
 @custom-variant dark (&:is(.dark *));
 @theme inline {
   --font-sans: "Manrope", sans-serif;
@@ -722,7 +722,10 @@ textarea.field {
 }
 .set-grid {
   display: grid;
-  grid-template-columns: 32px minmax(50px, 1fr) minmax(60px, 1fr) minmax(60px, 1fr) 42px 30px;
+  grid-template-columns: 32px minmax(50px, 1fr) minmax(60px, 1fr) minmax(
+      60px,
+      1fr
+    ) 42px 30px;
   gap: 10px;
   align-items: center;
   margin-top: 10px;
@@ -1199,7 +1202,7 @@ textarea.field {
   color: var(--primary);
 }
 .profile-kpis small {
-  grid-column: 1/-1;
+  grid-column: 1 / -1;
   font-size: 9px;
   color: var(--muted-foreground);
 }
@@ -1491,7 +1494,7 @@ textarea.field {
     grid-template-columns: minmax(150px, 1fr) repeat(2, minmax(70px, 0.5fr));
   }
   .planned-actions {
-    grid-column: 2/-1;
+    grid-column: 2 / -1;
     justify-content: flex-end;
   }
 }
@@ -1602,7 +1605,10 @@ textarea.field {
   }
   .set-grid {
     gap: 6px;
-    grid-template-columns: 25px minmax(40px, 1fr) minmax(48px, 1fr) minmax(48px, 1fr) 35px 25px;
+    grid-template-columns: 25px minmax(40px, 1fr) minmax(48px, 1fr) minmax(
+        48px,
+        1fr
+      ) 35px 25px;
   }
   .mobile-nav {
     display: flex;
@@ -1703,10 +1709,10 @@ textarea.field {
     padding: 13px;
   }
   .planned-name {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
   }
   .planned-actions {
-    grid-column: 1/-1;
+    grid-column: 1 / -1;
     justify-content: flex-end;
   }
   .day-chip {

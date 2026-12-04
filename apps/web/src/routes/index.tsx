@@ -26,7 +26,8 @@ import {
   weekStats,
 } from "@/features/gymtrack/metrics";
 export const Route = createFileRoute("/")({
-  head: () => pageMeta("Visão geral", "Seus indicadores reais de treino da semana."),
+  head: () =>
+    pageMeta("Visão geral", "Seus indicadores reais de treino da semana."),
   component: Dashboard,
 });
 function Delta({
@@ -40,15 +41,16 @@ function Delta({
   unit: string;
   hasHistory: boolean;
 }) {
-  if (!hasHistory) return <span className="metric-note">Sem histórico comparável</span>;
+  if (!hasHistory)
+    return <span className="metric-note">Sem histórico comparável</span>;
   const diff = current - previous;
   const pct = variation(current, previous);
   return (
     <span className={`metric-note ${diff > 0 ? "positive" : ""}`}>
       {diff > 0 ? "+" : ""}
       {number(diff, 1)} {unit}
-      {pct !== null ? ` (${diff > 0 ? "+" : ""}${number(pct, 1)}%)` : ""} vs. mesmo ponto da semana
-      anterior
+      {pct !== null ? ` (${diff > 0 ? "+" : ""}${number(pct, 1)}%)` : ""} vs.
+      mesmo ponto da semana anterior
     </span>
   );
 }
@@ -81,7 +83,8 @@ function Dashboard() {
     insights.push(
       `Você conquistou ${weekRecords.length} ${weekRecords.length === 1 ? "recorde pessoal" : "recordes pessoais"} nesta semana.`,
     );
-  if (week.current.count >= goal) insights.push("Você atingiu sua meta de frequência semanal.");
+  if (week.current.count >= goal)
+    insights.push("Você atingiu sua meta de frequência semanal.");
   if (hasHistory && week.previous.volume > 0) {
     const v = variation(week.current.volume, week.previous.volume) ?? 0;
     insights.push(
@@ -111,7 +114,9 @@ function Dashboard() {
           <div className="cta-photo-content">
             <span className="eyebrow">GymTrack</span>
             <h2>Registre treinos. Veja sua evolução real.</h2>
-            <p>Cargas, volume, frequência, recordes e medidas em um só lugar.</p>
+            <p>
+              Cargas, volume, frequência, recordes e medidas em um só lugar.
+            </p>
           </div>
           <Button className="cta-action" onClick={requireAuth}>
             Começar agora
@@ -140,7 +145,8 @@ function Dashboard() {
           unit="min"
           note={
             <span className="metric-note">
-              Média de {number(avg(week.current.minutes, week.current.count))} min por sessão
+              Média de {number(avg(week.current.minutes, week.current.count))}{" "}
+              min por sessão
             </span>
           }
         />
@@ -193,7 +199,9 @@ function Dashboard() {
           unit=""
           note={
             <span className="metric-note">
-              {currentBmi ? "Indicador limitado para quem treina" : "Informe altura e peso"}
+              {currentBmi
+                ? "Indicador limitado para quem treina"
+                : "Informe altura e peso"}
             </span>
           }
         />
@@ -207,7 +215,10 @@ function Dashboard() {
                 1,
                 new Set(
                   done.map((s) =>
-                    format(startOfWeek(new Date(s.started_at), { weekStartsOn: 1 }), "yyyy-MM-dd"),
+                    format(
+                      startOfWeek(new Date(s.started_at), { weekStartsOn: 1 }),
+                      "yyyy-MM-dd",
+                    ),
                   ),
                 ).size,
               ),
@@ -215,7 +226,9 @@ function Dashboard() {
             1,
           )}
           unit="treinos"
-          note={<span className="metric-note">Semanas com treinos registrados</span>}
+          note={
+            <span className="metric-note">Semanas com treinos registrados</span>
+          }
         />
         <Metric
           icon={CalendarCheck}
@@ -292,7 +305,9 @@ function Dashboard() {
             <div className="week-days">
               {days.map((d) => {
                 const doneDay = week.current.sessions.some(
-                  (s) => format(new Date(s.started_at), "yyyy-MM-dd") === format(d, "yyyy-MM-dd"),
+                  (s) =>
+                    format(new Date(s.started_at), "yyyy-MM-dd") ===
+                    format(d, "yyyy-MM-dd"),
                 );
                 return (
                   <span
@@ -308,7 +323,9 @@ function Dashboard() {
           </section>
           <section className="panel mt-6">
             <h2 className="panel-title">Pronto para treinar?</h2>
-            <p className="panel-subtitle mb-4">Escolha uma ficha ou comece livre.</p>
+            <p className="panel-subtitle mb-4">
+              Escolha uma ficha ou comece livre.
+            </p>
             <Button asChild className="w-full">
               <Link to="/registrar">
                 <Play />

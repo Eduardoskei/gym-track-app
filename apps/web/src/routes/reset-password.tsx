@@ -3,7 +3,8 @@ import { Button } from "@/components/ui/button";
 import { PageHead, pageMeta } from "@/features/gymtrack/ui";
 
 export const Route = createFileRoute("/reset-password")({
-  head: () => pageMeta("Redefinir senha", "Redefinição de senha da conta GymTrack."),
+  head: () =>
+    pageMeta("Redefinir senha", "Redefinição de senha da conta GymTrack."),
   component: ResetPassword,
 });
 

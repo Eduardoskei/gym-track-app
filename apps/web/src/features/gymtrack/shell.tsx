@@ -27,7 +27,9 @@ function applyTheme(light: boolean) {
   document.documentElement.dataset["theme"] = light ? "light" : "dark";
   document
     .querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')
-    .forEach((meta) => meta.setAttribute("content", light ? "#fafcfb" : "#171a19"));
+    .forEach((meta) => {
+      meta.setAttribute("content", light ? "#fafcfb" : "#171a19");
+    });
 }
 export function Brand() {
   return (
@@ -48,7 +50,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [today, setToday] = useState("");
   useEffect(() => {
     setToday(
-      new Date().toLocaleDateString("pt-BR", { day: "numeric", month: "long", year: "numeric" }),
+      new Date().toLocaleDateString("pt-BR", {
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      }),
     );
     const saved = localStorage.getItem("gymtrack-theme") === "light";
     setLight(saved);
@@ -70,14 +76,21 @@ export function AppShell({ children }: { children: ReactNode }) {
         <span className="sidebar-label">Seu desempenho</span>
         <nav aria-label="Navegação principal">
           {nav.map((n) => (
-            <Link key={n.to} to={n.to} className={`nav-link ${path === n.to ? "active" : ""}`}>
+            <Link
+              key={n.to}
+              to={n.to}
+              className={`nav-link ${path === n.to ? "active" : ""}`}
+            >
               <n.icon />
               {n.label}
             </Link>
           ))}
         </nav>
         <span className="sidebar-label">Acompanhamento</span>
-        <Link to="/historico" className={`nav-link ${path === "/historico" ? "active" : ""}`}>
+        <Link
+          to="/historico"
+          className={`nav-link ${path === "/historico" ? "active" : ""}`}
+        >
           <History />
           Histórico
         </Link>
@@ -105,7 +118,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <strong>{page}</strong>
           </div>
           <div className="flex items-center gap-3 ml-auto">
-            <span className="top-date text-[11px] text-muted-foreground mr-2">{today}</span>
+            <span className="top-date text-[11px] text-muted-foreground mr-2">
+              {today}
+            </span>
             <Button
               variant="ghost"
               size="icon"
@@ -118,9 +133,15 @@ export function AppShell({ children }: { children: ReactNode }) {
             <span className="h-5 border-l border-border" />
             {user ? (
               <>
-                <Link to="/perfil" title="Meu perfil" className="flex items-center gap-2">
+                <Link
+                  to="/perfil"
+                  title="Meu perfil"
+                  className="flex items-center gap-2"
+                >
                   <span className="h-8 w-8 rounded-full bg-accent text-primary grid place-items-center text-xs font-bold">
-                    {(data.profile?.display_name || user.email || "G").slice(0, 1).toUpperCase()}
+                    {(data.profile?.display_name || user.email || "G")
+                      .slice(0, 1)
+                      .toUpperCase()}
                   </span>
                   <span className="hidden lg:block text-xs">
                     {data.profile?.display_name || "Meu perfil"}
@@ -137,7 +158,11 @@ export function AppShell({ children }: { children: ReactNode }) {
                 </Button>
               </>
             ) : (
-              <Button size="sm" variant="outline" onClick={() => setAuthOpen(true)}>
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setAuthOpen(true)}
+              >
                 Entrar <ArrowUpRight />
               </Button>
             )}
