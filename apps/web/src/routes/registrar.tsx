@@ -23,7 +23,13 @@ import {
   updateSession,
 } from "@/features/gymtrack/actions";
 import { SetRow } from "@/features/gymtrack/set-editor";
-import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
+import {
+  ConfirmAction,
+  Empty,
+  Loading,
+  PageHead,
+  pageMeta,
+} from "@/features/gymtrack/ui";
 import {
   clock,
   dateLabel,
@@ -229,24 +235,17 @@ function ActiveWorkout({
     (exercise) =>
       !sessionExercises.some((item) => item.exercise_id === exercise.id),
   );
+  const [confirmation, setConfirmation] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    confirmVariant: "default" | "destructive";
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
-  const changeStatus = async (
+  const commitStatus = async (
     status: "active" | "paused" | "completed" | "cancelled",
   ) => {
-    if (
-      status === "cancelled" &&
-      !window.confirm(
-        "Cancelar este treino? As séries registradas serão mantidas como sessão cancelada.",
-      )
-    )
-      return;
-    if (
-      status === "completed" &&
-      !window.confirm(
-        `Finalizar o treino com ${completedSets} séries concluídas?`,
-      )
-    )
-      return;
     setBusy(true);
     const ok = await gym.run(
       () => updateSession(session, status),
@@ -254,6 +253,32 @@ function ActiveWorkout({
     );
     setBusy(false);
     if (ok && status === "completed") onFinished(session.id);
+  };
+  const changeStatus = (
+    status: "active" | "paused" | "completed" | "cancelled",
+  ) => {
+    if (status === "cancelled" || status === "completed") {
+      setConfirmation(
+        status === "cancelled"
+          ? {
+              title: "Cancelar este treino?",
+              description:
+                "As séries registradas serão mantidas como sessão cancelada e não entrarão nos indicadores de treinos concluídos.",
+              confirmLabel: "Cancelar treino",
+              confirmVariant: "destructive",
+              onConfirm: () => commitStatus(status),
+            }
+          : {
+              title: "Finalizar este treino?",
+              description: `Você registrou ${completedSets} ${completedSets === 1 ? "série concluída" : "séries concluídas"}. A sessão será salva no seu histórico.`,
+              confirmLabel: "Finalizar treino",
+              confirmVariant: "default",
+              onConfirm: () => commitStatus(status),
+            },
+      );
+      return;
+    }
+    void commitStatus(status);
   };
 
   return (
@@ -344,6 +369,23 @@ function ActiveWorkout({
           <ExerciseLogger
             key={exercise.id}
             exercise={exercise}
+            onRequestRemove={() =>
+              setConfirmation({
+                title: `Remover “${exercise.name}” desta sessão?`,
+                description:
+                  "O exercício e suas séries serão removidos desta sessão em andamento.",
+                confirmLabel: "Remover exercício",
+                confirmVariant: "destructive",
+                onConfirm: async () => {
+                  await gym.run(() =>
+                    removeSessionExercise(
+                      exercise.workout_session_id,
+                      exercise.id,
+                    ),
+                  );
+                },
+              })
+            }
             onRest={() =>
               exercise.rest_seconds > 0 &&
               setRest({
@@ -402,6 +444,20 @@ function ActiveWorkout({
           </Button>
         </div>
       </section>
+      <ConfirmAction
+        open={Boolean(confirmation)}
+        title={confirmation?.title ?? "Confirmar ação"}
+        description={confirmation?.description ?? ""}
+        confirmLabel={confirmation?.confirmLabel ?? "Confirmar"}
+        confirmVariant={confirmation?.confirmVariant ?? "destructive"}
+        busy={busy}
+        onClose={() => setConfirmation(null)}
+        onConfirm={async () => {
+          if (!confirmation) return;
+          await confirmation.onConfirm();
+          setConfirmation(null);
+        }}
+      />
     </div>
   );
 }
@@ -409,9 +465,11 @@ function ActiveWorkout({
 function ExerciseLogger({
   exercise,
   onRest,
+  onRequestRemove,
 }: {
   exercise: SessionExercise;
   onRest: () => void;
+  onRequestRemove: () => void;
 }) {
   const gym = useGym();
   const sets = exerciseSets(gym.data, exercise);
@@ -458,12 +516,7 @@ function ExerciseLogger({
             size="icon"
             variant="ghost"
             aria-label={`Remover ${exercise.name}`}
-            onClick={() =>
-              window.confirm(`Remover “${exercise.name}” desta sessão?`) &&
-              void gym.run(() =>
-                removeSessionExercise(exercise.workout_session_id, exercise.id),
-              )
-            }
+            onClick={onRequestRemove}
           >
             <Trash2 />
           </Button>

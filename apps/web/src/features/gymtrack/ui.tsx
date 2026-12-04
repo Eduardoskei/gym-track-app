@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { Activity, LoaderCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,37 +98,57 @@ export function FormField({
     </label>
   );
 }
-export function ConfirmDelete({
+export function ConfirmAction({
   open,
   onClose,
   onConfirm,
   title = "Excluir registro?",
+  description = "Essa ação não pode ser desfeita. Os indicadores serão recalculados.",
+  confirmLabel = "Excluir",
+  confirmVariant = "destructive",
   busy = false,
 }: {
   open: boolean;
   onClose: () => void;
-  onConfirm: () => void;
+  onConfirm: () => void | Promise<void>;
   title?: string;
+  description?: string;
+  confirmLabel?: string;
+  confirmVariant?: "default" | "destructive";
   busy?: boolean;
 }) {
+  const [submitting, setSubmitting] = useState(false);
   return (
     <Dialog
       open={open}
       onOpenChange={(v) => {
-        if (!v) onClose();
+        if (!v && !busy && !submitting) onClose();
       }}
     >
-      <DialogContent>
+      <DialogContent className="confirm-dialog">
         <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>
-          Essa ação não pode ser desfeita. Os indicadores serão recalculados.
-        </DialogDescription>
-        <div className="flex justify-end gap-2">
-          <Button variant="outline" onClick={onClose}>
+        <DialogDescription>{description}</DialogDescription>
+        <div className="dialog-actions">
+          <Button
+            variant="outline"
+            disabled={busy || submitting}
+            onClick={onClose}
+          >
             Cancelar
           </Button>
-          <Button variant="destructive" disabled={busy} onClick={onConfirm}>
-            Excluir
+          <Button
+            variant={confirmVariant}
+            disabled={busy || submitting}
+            onClick={async () => {
+              setSubmitting(true);
+              try {
+                await onConfirm();
+              } finally {
+                setSubmitting(false);
+              }
+            }}
+          >
+            {busy || submitting ? "Aguarde…" : confirmLabel}
           </Button>
         </div>
       </DialogContent>

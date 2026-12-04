@@ -14,7 +14,7 @@ import { useGym } from "@/features/gymtrack/context";
 import { deleteSession, saveSessionDetails } from "@/features/gymtrack/actions";
 import { SetRow } from "@/features/gymtrack/set-editor";
 import {
-  ConfirmDelete,
+  ConfirmAction,
   Empty,
   Loading,
   PageHead,
@@ -244,7 +244,7 @@ function History() {
           onClose={() => setDetail(null)}
         />
       )}
-      <ConfirmDelete
+      <ConfirmAction
         open={Boolean(deleting)}
         title={`Excluir ${deleting?.name ?? "sessão"}?`}
         onClose={() => setDeleting(null)}

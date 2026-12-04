@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useGym } from "./context";
+import { ConfirmAction } from "./ui";
 const nav = [
   { to: "/" as const, label: "Visão geral", icon: LayoutDashboard },
   { to: "/treinos" as const, label: "Treinos", icon: Dumbbell },
@@ -45,9 +46,10 @@ export function Brand() {
 }
 export function AppShell({ children }: { children: ReactNode }) {
   const path = useLocation({ select: (l) => l.pathname });
-  const { user, data, setAuthOpen, run, signOut } = useGym();
+  const { user, data, setAuthOpen, signOut } = useGym();
   const [light, setLight] = useState(false);
   const [today, setToday] = useState("");
+  const [logoutConfirmationOpen, setLogoutConfirmationOpen] = useState(false);
   useEffect(() => {
     setToday(
       new Date().toLocaleDateString("pt-BR", {
@@ -152,7 +154,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   size="icon"
                   title="Sair"
                   aria-label="Sair"
-                  onClick={() => run(signOut)}
+                  onClick={() => setLogoutConfirmationOpen(true)}
                 >
                   <LogOut />
                 </Button>
@@ -186,6 +188,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           </Link>
         ))}
       </nav>
+      <ConfirmAction
+        open={logoutConfirmationOpen}
+        onClose={() => setLogoutConfirmationOpen(false)}
+        onConfirm={async () => {
+          await signOut();
+          setLogoutConfirmationOpen(false);
+        }}
+        title="Sair da sua conta?"
+        description="Você precisará entrar novamente para acessar seus treinos e dados."
+        confirmLabel="Sair"
+        confirmVariant="default"
+      />
     </>
   );
 }

@@ -30,7 +30,13 @@ import {
   type PlannedExercise,
 } from "@/features/gymtrack/actions";
 import type { Exercise, Plan } from "@/features/gymtrack/types";
-import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
+import {
+  ConfirmAction,
+  Empty,
+  Loading,
+  PageHead,
+  pageMeta,
+} from "@/features/gymtrack/ui";
 
 export const Route = createFileRoute("/treinos")({
   head: () =>
@@ -56,6 +62,13 @@ function Workouts() {
   const [editingExercise, setEditingExercise] = useState<
     Exercise | "new" | null
   >(null);
+  const [confirmation, setConfirmation] = useState<{
+    title: string;
+    description: string;
+    confirmLabel: string;
+    confirmVariant: "default" | "destructive";
+    onConfirm: () => Promise<void>;
+  } | null>(null);
 
   if (gym.loading) return <Loading />;
   if (!gym.user) {
@@ -186,16 +199,21 @@ function Workouts() {
                       size="icon"
                       variant="ghost"
                       aria-label={`Arquivar ${plan.name}`}
-                      onClick={() => {
-                        if (
-                          window.confirm(`Arquivar a ficha “${plan.name}”?`)
-                        ) {
-                          void gym.run(
-                            () => archivePlan(plan.id, gym.user!.id),
-                            "Ficha arquivada",
-                          );
-                        }
-                      }}
+                      onClick={() =>
+                        setConfirmation({
+                          title: `Arquivar “${plan.name}”?`,
+                          description:
+                            "A ficha sai da sua lista de treinos. As sessões já realizadas continuam no histórico.",
+                          confirmLabel: "Arquivar ficha",
+                          confirmVariant: "default",
+                          onConfirm: async () => {
+                            await gym.run(
+                              () => archivePlan(plan.id, gym.user!.id),
+                              "Ficha arquivada",
+                            );
+                          },
+                        })
+                      }
                     >
                       <Archive />
                     </Button>
@@ -262,19 +280,22 @@ function Workouts() {
                           size="icon"
                           variant="ghost"
                           aria-label={`Arquivar ${exercise.name}`}
-                          onClick={() => {
-                            if (
-                              window.confirm(
-                                `Arquivar o exercício “${exercise.name}”?`,
-                              )
-                            ) {
-                              void gym.run(
-                                () =>
-                                  archiveExercise(exercise.id, gym.user!.id),
-                                "Exercício arquivado",
-                              );
-                            }
-                          }}
+                          onClick={() =>
+                            setConfirmation({
+                              title: `Arquivar “${exercise.name}”?`,
+                              description:
+                                "O exercício personalizado será removido do catálogo. Seus registros anteriores permanecem no histórico.",
+                              confirmLabel: "Arquivar exercício",
+                              confirmVariant: "default",
+                              onConfirm: async () => {
+                                await gym.run(
+                                  () =>
+                                    archiveExercise(exercise.id, gym.user!.id),
+                                  "Exercício arquivado",
+                                );
+                              },
+                            })
+                          }
                         >
                           <Trash2 />
                         </Button>
@@ -309,6 +330,19 @@ function Workouts() {
           onClose={() => setEditingExercise(null)}
         />
       )}
+      <ConfirmAction
+        open={Boolean(confirmation)}
+        title={confirmation?.title ?? "Confirmar ação"}
+        description={confirmation?.description ?? ""}
+        confirmLabel={confirmation?.confirmLabel ?? "Confirmar"}
+        confirmVariant={confirmation?.confirmVariant ?? "destructive"}
+        onClose={() => setConfirmation(null)}
+        onConfirm={async () => {
+          if (!confirmation) return;
+          await confirmation.onConfirm();
+          setConfirmation(null);
+        }}
+      />
     </div>
   );
 }

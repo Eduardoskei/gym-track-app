@@ -199,6 +199,19 @@ function AuthDialog() {
   const [mode, setMode] = useState<"login" | "signup" | "forgot">("login");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  async function enterDemo() {
+    setBusy(true);
+    setNotice("");
+    try {
+      const user = await login("demo@gymtrack.app", "GymTrackDemo2026!");
+      await authenticate(user);
+      toast.success("Bem-vindo à conta de demonstração!");
+    } catch (error) {
+      setNotice(apiErrorMessage(error, "Não foi possível entrar na conta demo."));
+    } finally {
+      setBusy(false);
+    }
+  }
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setBusy(true);
@@ -315,6 +328,16 @@ function AuthDialog() {
             </Button>
           )}
         </form>
+        {mode === "login" && (
+          <Button
+            type="button"
+            variant="outline"
+            disabled={busy}
+            onClick={enterDemo}
+          >
+            Acessar conta de demonstração
+          </Button>
+        )}
         {mode !== "forgot" && (
           <div className="grid gap-2">
             <div className="text-center text-xs text-muted-foreground my-2">
