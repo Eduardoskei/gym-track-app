@@ -51,6 +51,14 @@ pnpm --filter api exec prisma migrate deploy
 
 O catálogo inicial de exercícios e grupos musculares é inserido pela migração de seed incluída no diretório de migrações. O schema está em `prisma/schema.prisma`.
 
+Para criar uma conta de demonstração com oito semanas de treinos, medidas, ficha e metas, aplique as migrações e execute:
+
+```sh
+pnpm --filter api seed:demo
+```
+
+No login, use `demo@gymtrack.app` com a senha `GymTrackDemo2026!` ou selecione **Entrar com conta de demonstração**. A conta só é criada uma vez; executar o comando novamente não altera dados existentes.
+
 ## Áreas da API
 
 As rotas privadas exigem `Authorization: Bearer <accessToken>`, exceto os endpoints públicos indicados.

@@ -22,7 +22,13 @@ import {
   saveMeasurement,
   saveProfile,
 } from "@/features/gymtrack/actions";
-import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
+import {
+  ConfirmAction,
+  Empty,
+  Loading,
+  PageHead,
+  pageMeta,
+} from "@/features/gymtrack/ui";
 import {
   bmi,
   dateLabel,
@@ -53,6 +59,7 @@ function Profile() {
   const gym = useGym();
   const [editing, setEditing] = useState<Measurement | "new" | null>(null);
   const [profileBusy, setProfileBusy] = useState(false);
+  const [deleting, setDeleting] = useState<Measurement | null>(null);
   if (gym.loading) return <Loading />;
   if (!gym.user) {
     return (
@@ -290,15 +297,7 @@ function Profile() {
                       size="icon"
                       variant="ghost"
                       aria-label="Excluir medida"
-                      onClick={() =>
-                        window.confirm(
-                          `Excluir as medidas de ${dateLabel(measurement.measured_at)}?`,
-                        ) &&
-                        void gym.run(
-                          () => deleteMeasurement(measurement.id),
-                          "Medida excluída",
-                        )
-                      }
+                      onClick={() => setDeleting(measurement)}
                     >
                       <Trash2 />
                     </Button>
@@ -334,6 +333,20 @@ function Profile() {
           onClose={() => setEditing(null)}
         />
       )}
+      <ConfirmAction
+        open={Boolean(deleting)}
+        title={`Excluir medidas de ${deleting ? dateLabel(deleting.measured_at) : ""}?`}
+        description="Este registro corporal será removido do seu histórico. Os indicadores serão recalculados."
+        onClose={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          await gym.run(
+            () => deleteMeasurement(deleting.id),
+            "Medida excluída",
+          );
+          setDeleting(null);
+        }}
+      />
     </div>
   );
 }

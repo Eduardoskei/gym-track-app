@@ -1674,26 +1674,21 @@ textarea.field {
     white-space: nowrap;
   }
   .mobile-dialog {
-    left: 0 !important;
-    right: 0 !important;
-    top: auto !important;
-    bottom: 0 !important;
-    transform: none !important;
-    width: 100% !important;
-    max-width: none !important;
-    max-height: 92dvh !important;
-    border-radius: 16px 16px 0 0 !important;
-    padding: 22px 18px calc(20px + env(safe-area-inset-bottom, 0px)) !important;
+    width: calc(100vw - 32px) !important;
+    max-width: min(calc(100vw - 32px), 768px) !important;
+    max-height: 88dvh !important;
+    border-radius: 16px !important;
+    padding: 22px 18px !important;
     overflow-y: auto;
     overscroll-behavior: contain;
     animation-duration: 240ms !important;
   }
   .dialog-actions {
     position: sticky;
-    bottom: calc(-20px - env(safe-area-inset-bottom, 0px));
+    bottom: -20px;
     z-index: 5;
-    margin: 8px -18px calc(-20px - env(safe-area-inset-bottom, 0px));
-    padding: 12px 18px calc(12px + env(safe-area-inset-bottom, 0px));
+    margin: 8px -18px -20px;
+    padding: 12px 18px;
     background: var(--background);
     border-top: 1px solid var(--border);
   }
@@ -1878,5 +1873,440 @@ textarea.field {
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Product-wide visual polish */
+:root {
+  --background: oklch(0.145 0.008 165);
+  --card: oklch(0.195 0.009 165);
+  --sidebar: oklch(0.17 0.008 165);
+  --secondary: oklch(0.235 0.009 165);
+  --muted: oklch(0.225 0.009 165);
+  --border: oklch(0.29 0.009 165);
+  --radius: 14px;
+  --shadow-card: 0 12px 36px oklch(0 0 0 / 12%);
+}
+:root[data-theme="light"] {
+  --background: oklch(0.965 0.006 160);
+  --card: oklch(0.995 0.002 160);
+  --sidebar: oklch(0.985 0.004 160);
+  --secondary: oklch(0.94 0.008 160);
+  --muted: oklch(0.94 0.008 160);
+  --border: oklch(0.89 0.012 160);
+  --shadow-card: 0 12px 32px oklch(0.3 0.03 160 / 5%);
+}
+@layer base {
+  body {
+    background-image: none;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 3px;
+  }
+  input,
+  select,
+  textarea {
+    accent-color: var(--primary);
+  }
+}
+.app-sidebar {
+  padding: 26px 16px 18px;
+  backdrop-filter: blur(18px);
+}
+.brand {
+  gap: 11px;
+  letter-spacing: -0.7px;
+}
+.brand-symbol {
+  border-radius: 11px;
+  box-shadow: 0 6px 20px color-mix(in oklch, var(--primary) 22%, transparent);
+}
+.sidebar-label {
+  margin-top: 36px;
+  letter-spacing: 1.2px;
+}
+.nav-link {
+  min-height: 44px;
+  border-radius: 9px;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease,
+    transform 160ms var(--ease-out);
+}
+.nav-link.active {
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--primary) 16%, transparent);
+}
+.app-topbar {
+  height: 72px;
+  backdrop-filter: blur(14px);
+  background: color-mix(in oklch, var(--background) 88%, transparent);
+}
+.app-content {
+  max-width: 1420px;
+  padding-top: 32px;
+}
+.page-head {
+  margin-bottom: 30px;
+}
+.page-head h1,
+.workout-header h1 {
+  letter-spacing: -0.8px;
+}
+.page-head p {
+  max-width: 720px;
+  line-height: 1.65;
+}
+.metric,
+.plan-card,
+.filter-panel,
+.history-calendar,
+.start-card,
+.timer-strip,
+.bmi-note {
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+.metric {
+  padding: 20px;
+  background: var(--card);
+}
+.metric-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--primary);
+}
+.metric-value {
+  letter-spacing: -0.7px;
+  font-variant-numeric: tabular-nums;
+}
+.panel {
+  padding: 21px 0 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.panel-head {
+  margin-bottom: 17px;
+}
+.panel-title {
+  letter-spacing: -0.2px;
+}
+.chart-wrap {
+  min-height: 220px;
+}
+.plan-card {
+  padding: 20px;
+  background: var(--card);
+  box-shadow: var(--shadow-card);
+  transition:
+    transform 180ms var(--ease-out),
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+.plan-card h2 {
+  letter-spacing: -0.25px;
+}
+.list-row {
+  padding: 14px 10px;
+  border-radius: 10px;
+  transition: background-color 160ms ease;
+}
+.list-icon,
+.empty-symbol {
+  border-radius: 11px;
+}
+.field {
+  min-height: 44px;
+  border-radius: 9px;
+  background-color: color-mix(in oklch, var(--background) 86%, var(--card));
+}
+textarea.field {
+  min-height: 88px;
+}
+.field:focus {
+  box-shadow: 0 0 0 3px color-mix(in oklch, var(--primary) 17%, transparent);
+}
+.field-label {
+  color: color-mix(in oklch, var(--foreground) 68%, var(--muted-foreground));
+  font-weight: 600;
+}
+.tabs-bar {
+  gap: 26px;
+}
+.tabs-bar .tab {
+  min-height: 48px;
+}
+.history-row {
+  padding-right: 10px;
+  padding-left: 10px;
+  border: 1px solid transparent;
+}
+.history-date {
+  border-radius: 10px;
+}
+.calendar-days button {
+  min-height: 36px;
+  border-radius: 9px;
+}
+.calendar-days button.selected {
+  box-shadow: 0 0 0 1px var(--primary);
+}
+.workout-actions {
+  border: 1px solid var(--border);
+  box-shadow: 0 8px 24px oklch(0 0 0 / 12%);
+}
+.set-row.completed {
+  border-radius: 9px;
+}
+.mobile-nav {
+  box-shadow: 0 -10px 32px oklch(0 0 0 / 12%);
+}
+.confirm-dialog {
+  width: min(100% - 32px, 460px);
+  border-color: var(--border);
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow-dialog);
+  transform-origin: center;
+}
+.dialog-content {
+  left: 50% !important;
+  top: 50% !important;
+  right: auto !important;
+  bottom: auto !important;
+  translate: -50% -50% !important;
+}
+.confirm-dialog h2 {
+  padding-right: 28px;
+  line-height: 1.35;
+}
+.confirm-dialog p {
+  line-height: 1.65;
+}
+.dialog-actions > button {
+  min-height: 42px;
+}
+.app-footer {
+  opacity: 0.78;
+}
+.app-main {
+  width: calc(100% - 232px);
+  min-width: 0;
+}
+.app-content {
+  box-sizing: border-box;
+  width: min(100%, 1420px);
+  max-width: none;
+  margin-inline: auto;
+}
+.page-body,
+.dashboard-grid,
+.measurement-grid,
+.history-layout,
+.page-head {
+  min-width: 0;
+}
+@media (hover: hover) and (pointer: fine) {
+  .metric:hover,
+  .plan-card:hover {
+    border-color: color-mix(in oklch, var(--primary) 38%, var(--border));
+    box-shadow: 0 16px 38px oklch(0 0 0 / 17%);
+  }
+  .plan-card:hover {
+    transform: translateY(-2px);
+  }
+  .list-row:hover {
+    background: color-mix(in oklch, var(--card) 72%, transparent);
+  }
+}
+@media (max-width: 900px) {
+  .app-main {
+    width: calc(100% - 205px);
+  }
+  .panel {
+    padding: 18px 0 0;
+  }
+  .metrics-grid {
+    gap: 12px;
+  }
+}
+@media (max-width: 700px) {
+  body {
+    background-attachment: scroll;
+  }
+  .app-topbar {
+    height: calc(60px + env(safe-area-inset-top, 0px));
+    padding-right: 12px;
+    padding-left: 14px;
+  }
+  .app-topbar button {
+    min-width: 40px;
+    min-height: 40px;
+  }
+  .app-main {
+    width: 100%;
+  }
+  .app-topbar > .flex {
+    gap: 4px;
+  }
+  .mobile-brand .brand {
+    gap: 7px;
+    font-size: 20px;
+  }
+  .app-content {
+    padding: 22px 14px calc(102px + env(safe-area-inset-bottom, 0px));
+  }
+  .dialog-content:not(.mobile-dialog):not(.confirm-dialog) {
+    width: calc(100vw - 32px) !important;
+    max-width: min(calc(100vw - 32px), 460px) !important;
+    max-height: 88dvh !important;
+    border-radius: 16px !important;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .page-head {
+    margin-bottom: 22px;
+  }
+  .page-head h1 {
+    font-size: clamp(23px, 7vw, 27px);
+    letter-spacing: -0.65px;
+  }
+  .page-head > button,
+  .page-head > a,
+  .page-head > .inline-flex {
+    width: 100%;
+  }
+  .page-head > button,
+  .page-head > a {
+    min-height: 44px;
+  }
+  .metrics-grid {
+    gap: 9px;
+  }
+  .metric {
+    padding: 14px;
+    border-radius: 12px;
+  }
+  .metric-value {
+    font-size: clamp(22px, 7vw, 27px);
+  }
+  .panel {
+    padding: 16px 0 0;
+    border-radius: 0;
+  }
+  .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .full-field {
+    grid-column: auto;
+  }
+  .profile-kpis > span {
+    min-width: 0;
+    padding: 10px;
+  }
+  .mobile-nav {
+    min-height: 72px;
+    padding-right: 6px;
+    padding-left: 6px;
+    padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px));
+  }
+  .mobile-nav a {
+    min-height: 48px;
+    font-size: 9px;
+    font-weight: 600;
+  }
+  .mobile-nav a svg {
+    width: 21px;
+    height: 21px;
+  }
+  .mobile-nav .register-icon {
+    border-radius: 12px;
+  }
+  .tabs-bar {
+    gap: 24px;
+    margin-right: -14px;
+    margin-left: -14px;
+    padding: 0 14px;
+    scrollbar-width: none;
+  }
+  .tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+  .tabs-bar .tab {
+    min-height: 46px;
+  }
+  .toolbar {
+    gap: 9px;
+  }
+  .toolbar > .badge-muted {
+    min-height: 36px;
+    display: inline-flex;
+    align-items: center;
+  }
+  .list-row {
+    gap: 10px;
+    padding: 13px 4px;
+  }
+  .list-info p {
+    overflow-wrap: anywhere;
+  }
+  .history-calendar,
+  .filter-panel {
+    border-radius: 13px;
+  }
+  .history-content {
+    min-width: 0;
+  }
+  .history-row {
+    grid-template-columns: 42px minmax(0, 1fr) auto auto;
+  }
+  .history-row .list-info h3 {
+    font-size: 12px;
+  }
+  .history-row .list-info p {
+    font-size: 10px;
+  }
+  .confirm-dialog {
+    width: calc(100vw - 32px) !important;
+    max-width: min(calc(100vw - 32px), 460px) !important;
+    max-height: 84dvh !important;
+    border-radius: 18px !important;
+    padding: 22px 18px !important;
+  }
+  .confirm-dialog .dialog-actions {
+    position: static;
+    margin-top: 8px;
+    margin-right: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding: 0;
+    border-top: 0;
+    background: transparent;
+  }
+  .confirm-dialog .dialog-actions > button {
+    min-height: 46px;
+  }
+  .set-grid {
+    grid-template-columns: 24px minmax(38px, 0.9fr) minmax(44px, 1fr) minmax(
+        42px,
+        0.9fr
+      ) 34px 24px;
+    gap: 5px;
+  }
+  .set-grid .field {
+    min-width: 0;
+    padding-right: 3px;
+    padding-left: 3px;
+  }
+  .set-grid.headers {
+    font-size: 9px;
+  }
+  .set-remove {
+    min-width: 32px;
+    min-height: 40px;
   }
 }
