@@ -8,7 +8,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   plugins: [
     tanstackStart({ server: { entry: "server" } }),
-    nitro({ preset: "cloudflare-module" }),
+    nitro(),
     react(),
     tailwindcss(),
   ],
