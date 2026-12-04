@@ -1,7 +1,12 @@
 import type { ReactNode } from "react";
 import { Activity, LoaderCircle, type LucideIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 export function PageHead({
   title,
   subtitle,
@@ -45,7 +50,10 @@ export function Empty({
 }
 export function Loading() {
   return (
-    <div className="flex justify-center p-12 text-muted-foreground" role="status">
+    <div
+      className="flex justify-center p-12 text-muted-foreground"
+      role="status"
+    >
       <LoaderCircle className="animate-spin" />
       <span className="sr-only">Carregando registros</span>
     </div>

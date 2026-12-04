@@ -1,12 +1,34 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
-import { Download, Edit3, Plus, Ruler, Scale, Trash2, UserRound } from "lucide-react";
+import {
+  Download,
+  Edit3,
+  Plus,
+  Ruler,
+  Scale,
+  Trash2,
+  UserRound,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { useGym } from "@/features/gymtrack/context";
-import { deleteMeasurement, saveMeasurement, saveProfile } from "@/features/gymtrack/actions";
+import {
+  deleteMeasurement,
+  saveMeasurement,
+  saveProfile,
+} from "@/features/gymtrack/actions";
 import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
-import { bmi, dateLabel, downloadCsv, number } from "@/features/gymtrack/metrics";
+import {
+  bmi,
+  dateLabel,
+  downloadCsv,
+  number,
+} from "@/features/gymtrack/metrics";
 import type { Measurement } from "@/features/gymtrack/types";
 
 export const Route = createFileRoute("/perfil")({
@@ -35,24 +57,35 @@ function Profile() {
   if (!gym.user) {
     return (
       <div className="page-body">
-        <PageHead title="Perfil" subtitle="Seus dados pessoais e medidas corporais." />
+        <PageHead
+          title="Perfil"
+          subtitle="Seus dados pessoais e medidas corporais."
+        />
         <Empty
           icon={UserRound}
           title="Entre para acessar seu perfil"
           description="Medidas e objetivos ficam privados na sua conta."
         >
-          <Button onClick={() => gym.setAuthOpen(true)}>Entrar no GymTrack</Button>
+          <Button onClick={() => gym.setAuthOpen(true)}>
+            Entrar no GymTrack
+          </Button>
         </Empty>
       </div>
     );
   }
 
   const profile = gym.data.profile;
-  const latest = gym.data.measurements.find((measurement) => measurement.weight_kg);
+  const latest = gym.data.measurements.find(
+    (measurement) => measurement.weight_kg,
+  );
   const currentBmi = bmi(latest?.weight_kg, profile?.height_cm);
   const exportMeasurements = () =>
     downloadCsv("gymtrack-medidas.csv", [
-      ["Data", ...measurementFields.map(([, label, unit]) => `${label} (${unit})`), "IMC"],
+      [
+        "Data",
+        ...measurementFields.map(([, label, unit]) => `${label} (${unit})`),
+        "IMC",
+      ],
       ...gym.data.measurements.map((measurement) => [
         dateLabel(measurement.measured_at),
         ...measurementFields.map(([key]) => measurement[key]),
@@ -62,10 +95,15 @@ function Profile() {
 
   return (
     <div className="page-body">
-      <PageHead title="Perfil" subtitle="Informações pessoais, objetivos e evolução corporal." />
+      <PageHead
+        title="Perfil"
+        subtitle="Informações pessoais, objetivos e evolução corporal."
+      />
       <div className="profile-summary">
         <span className="avatar-mark">
-          {(profile?.display_name || gym.user.email || "G").slice(0, 1).toUpperCase()}
+          {(profile?.display_name || gym.user.email || "G")
+            .slice(0, 1)
+            .toUpperCase()}
         </span>
         <div>
           <h2>{profile?.display_name || "Atleta"}</h2>
@@ -74,11 +112,14 @@ function Profile() {
         <div className="profile-kpis">
           <span>
             <Scale />{" "}
-            <strong>{latest?.weight_kg ? `${number(latest.weight_kg, 1)} kg` : "—"}</strong>
+            <strong>
+              {latest?.weight_kg ? `${number(latest.weight_kg, 1)} kg` : "—"}
+            </strong>
             <small>Peso atual</small>
           </span>
           <span>
-            <Ruler /> <strong>{currentBmi ? number(currentBmi, 1) : "—"}</strong>
+            <Ruler />{" "}
+            <strong>{currentBmi ? number(currentBmi, 1) : "—"}</strong>
             <small>IMC atual</small>
           </span>
         </div>
@@ -89,7 +130,9 @@ function Profile() {
           <div className="panel-head">
             <div>
               <h2 className="panel-title">Informações pessoais</h2>
-              <p className="panel-subtitle">Usadas somente para seus indicadores.</p>
+              <p className="panel-subtitle">
+                Usadas somente para seus indicadores.
+              </p>
             </div>
           </div>
           <form
@@ -195,7 +238,9 @@ function Profile() {
           <div className="panel-head">
             <div>
               <h2 className="panel-title">Medidas corporais</h2>
-              <p className="panel-subtitle">Registre apenas o que você acompanha.</p>
+              <p className="panel-subtitle">
+                Registre apenas o que você acompanha.
+              </p>
             </div>
             <div className="flex gap-2">
               <Button
@@ -215,7 +260,9 @@ function Profile() {
           {gym.data.measurements.length ? (
             <div className="measurement-list">
               {gym.data.measurements.map((measurement) => {
-                const filled = measurementFields.filter(([key]) => measurement[key] !== null);
+                const filled = measurementFields.filter(
+                  ([key]) => measurement[key] !== null,
+                );
                 return (
                   <article className="list-row" key={measurement.id}>
                     <div className="list-info">
@@ -247,7 +294,10 @@ function Profile() {
                         window.confirm(
                           `Excluir as medidas de ${dateLabel(measurement.measured_at)}?`,
                         ) &&
-                        void gym.run(() => deleteMeasurement(measurement.id), "Medida excluída")
+                        void gym.run(
+                          () => deleteMeasurement(measurement.id),
+                          "Medida excluída",
+                        )
                       }
                     >
                       <Trash2 />
@@ -272,8 +322,9 @@ function Profile() {
       <div className="bmi-note">
         <strong>Sobre o IMC</strong>
         <p>
-          É um indicador limitado para quem pratica musculação, pois não diferencia massa muscular
-          de gordura corporal. O GymTrack não estima gordura corporal a partir do IMC.
+          É um indicador limitado para quem pratica musculação, pois não
+          diferencia massa muscular de gordura corporal. O GymTrack não estima
+          gordura corporal a partir do IMC.
         </p>
       </div>
       {editing && (
@@ -299,8 +350,12 @@ function MeasurementDialog({
   return (
     <Dialog open onOpenChange={(open) => !open && onClose()}>
       <DialogContent className="mobile-dialog max-w-2xl max-h-[90dvh] overflow-y-auto">
-        <DialogTitle>{measurement ? "Editar medidas" : "Registrar medidas"}</DialogTitle>
-        <DialogDescription>Preencha somente os campos medidos nesta data.</DialogDescription>
+        <DialogTitle>
+          {measurement ? "Editar medidas" : "Registrar medidas"}
+        </DialogTitle>
+        <DialogDescription>
+          Preencha somente os campos medidos nesta data.
+        </DialogDescription>
         <form
           className="form-grid"
           onSubmit={async (event) => {
@@ -308,15 +363,21 @@ function MeasurementDialog({
             setBusy(true);
             const form = new FormData(event.currentTarget);
             const values = Object.fromEntries(
-              measurementFields.map(([key]) => [key, numberOrNull(form.get(key))]),
+              measurementFields.map(([key]) => [
+                key,
+                numberOrNull(form.get(key)),
+              ]),
             );
             const ok = await gym.run(
               () =>
-                saveMeasurement({
-                  id: measurement?.id ?? crypto.randomUUID(),
-                  measured_at: String(form.get("measured_at")),
-                  ...values,
-                }, Boolean(measurement)),
+                saveMeasurement(
+                  {
+                    id: measurement?.id ?? crypto.randomUUID(),
+                    measured_at: String(form.get("measured_at")),
+                    ...values,
+                  },
+                  Boolean(measurement),
+                ),
               measurement ? "Medidas atualizadas" : "Medidas registradas",
             );
             setBusy(false);
@@ -353,7 +414,9 @@ function MeasurementDialog({
             <Button type="button" variant="outline" onClick={onClose}>
               Cancelar
             </Button>
-            <Button disabled={busy}>{busy ? "Salvando…" : "Salvar medidas"}</Button>
+            <Button disabled={busy}>
+              {busy ? "Salvando…" : "Salvar medidas"}
+            </Button>
           </div>
         </form>
       </DialogContent>
@@ -368,5 +431,7 @@ function numberOrNull(value: FormDataEntryValue | null) {
 
 function localDate() {
   const now = new Date();
-  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000).toISOString().slice(0, 10);
+  return new Date(now.getTime() - now.getTimezoneOffset() * 60_000)
+    .toISOString()
+    .slice(0, 10);
 }

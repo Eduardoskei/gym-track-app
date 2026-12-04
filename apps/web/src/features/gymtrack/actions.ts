@@ -1,5 +1,13 @@
 import { api } from "@/lib/api";
-import type { Exercise, Measurement, Plan, Row, Session, SetRecord, Snapshot } from "./types";
+import type {
+  Exercise,
+  Measurement,
+  Plan,
+  Row,
+  Session,
+  SetRecord,
+  Snapshot,
+} from "./types";
 
 export type PlannedExercise = {
   exercise_id: string;
@@ -48,7 +56,11 @@ export async function savePlan(
   return data;
 }
 
-export async function saveExercise(_userId: string, input: ExerciseInput, exerciseId?: string) {
+export async function saveExercise(
+  _userId: string,
+  input: ExerciseInput,
+  exerciseId?: string,
+) {
   const payload = {
     name: input.name.trim(),
     description: input.description.trim(),
@@ -99,7 +111,10 @@ export async function addSessionExercise(
   return data;
 }
 
-export async function updateSession(session: Session, status: Session["status"]) {
+export async function updateSession(
+  session: Session,
+  status: Session["status"],
+) {
   const transition = {
     active: "resume",
     paused: "pause",
@@ -109,15 +124,26 @@ export async function updateSession(session: Session, status: Session["status"])
   await api.post(`/workout-sessions/${session.id}/${transition}`);
 }
 
-export async function saveSessionDetails(sessionId: string, name: string, notes: string) {
-  await api.patch(`/workout-sessions/${sessionId}`, { name: name.trim(), notes });
+export async function saveSessionDetails(
+  sessionId: string,
+  name: string,
+  notes: string,
+) {
+  await api.patch(`/workout-sessions/${sessionId}`, {
+    name: name.trim(),
+    notes,
+  });
 }
 
 export async function deleteSession(sessionId: string) {
   await api.delete(`/workout-sessions/${sessionId}`);
 }
 
-export async function createSet(sessionId: string, exerciseId: string, position: number) {
+export async function createSet(
+  sessionId: string,
+  exerciseId: string,
+  position: number,
+) {
   const clientId = crypto.randomUUID();
   await api.post(
     `/workout-sessions/${sessionId}/exercises/${exerciseId}/sets`,
@@ -126,26 +152,42 @@ export async function createSet(sessionId: string, exerciseId: string, position:
   );
 }
 
-export async function removeSessionExercise(sessionId: string, exerciseId: string) {
+export async function removeSessionExercise(
+  sessionId: string,
+  exerciseId: string,
+) {
   await api.delete(`/workout-sessions/${sessionId}/exercises/${exerciseId}`);
 }
 
-export async function deleteSet(sessionId: string, exerciseId: string, setId: string) {
-  await api.delete(`/workout-sessions/${sessionId}/exercises/${exerciseId}/sets/${setId}`);
+export async function deleteSet(
+  sessionId: string,
+  exerciseId: string,
+  setId: string,
+) {
+  await api.delete(
+    `/workout-sessions/${sessionId}/exercises/${exerciseId}/sets/${setId}`,
+  );
 }
 
-export async function saveSet(set: SetRecord, sessionId: string, exerciseId: string) {
-  await api.put(`/workout-sessions/${sessionId}/exercises/${exerciseId}/sets/${set.id}`, {
-    clientId: set.client_id ?? undefined,
-    position: set.position,
-    weightKg: set.weight_kg,
-    reps: set.reps,
-    durationSeconds: set.duration_seconds,
-    warmup: set.warmup,
-    completed: set.completed,
-    rir: set.rir,
-    notes: set.notes,
-  });
+export async function saveSet(
+  set: SetRecord,
+  sessionId: string,
+  exerciseId: string,
+) {
+  await api.put(
+    `/workout-sessions/${sessionId}/exercises/${exerciseId}/sets/${set.id}`,
+    {
+      clientId: set.client_id ?? undefined,
+      position: set.position,
+      weightKg: set.weight_kg,
+      reps: set.reps,
+      durationSeconds: set.duration_seconds,
+      warmup: set.warmup,
+      completed: set.completed,
+      rir: set.rir,
+      notes: set.notes,
+    },
+  );
 }
 
 export async function saveProfile(profile: Row<"profiles">) {
@@ -178,7 +220,8 @@ export async function saveMeasurement(
     rightThighCm: measurement.right_thigh_cm,
     calfCm: measurement.calf_cm,
   };
-  if (existing) await api.patch(`/body-measurements/${measurement.id}`, payload);
+  if (existing)
+    await api.patch(`/body-measurements/${measurement.id}`, payload);
   else await api.post<Measurement>("/body-measurements", payload);
 }
 

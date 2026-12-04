@@ -10,9 +10,12 @@ describe("GymTrack metrics", () => {
         { weight_kg: 60, reps: 8, completed: false, warmup: false },
       ]),
     ).toBe(500);
-    expect(volume([{ weight_kg: 50, reps: 10, completed: true, warmup: false }], "duration")).toBe(
-      0,
-    );
+    expect(
+      volume(
+        [{ weight_kg: 50, reps: 10, completed: true, warmup: false }],
+        "duration",
+      ),
+    ).toBe(0);
   });
 
   it("uses Epley only for appropriate sets", () => {

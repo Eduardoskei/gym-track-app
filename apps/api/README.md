@@ -29,15 +29,15 @@ Antes de iniciar, se `apps/api/.env` ainda não existir, crie-o a partir de `app
 
 Antes de usar autenticação, defina `JWT_ACCESS_SECRET` com um valor aleatório de pelo menos 32 caracteres. As variáveis disponíveis são:
 
-| Variável | Uso |
-| --- | --- |
-| `DATABASE_URL` | URL de conexão PostgreSQL usada pelo Prisma. |
-| `JWT_ACCESS_SECRET` | Segredo para assinar access tokens. |
-| `JWT_ACCESS_TTL_SECONDS` | Duração do access token em segundos. |
-| `REFRESH_TOKEN_TTL_DAYS` | Duração do refresh token em dias. |
-| `WEB_ORIGIN` | Origem permitida pelo CORS; no desenvolvimento local, use `http://localhost:3000`. |
-| `PORT` | Porta HTTP da API; padrão `3001`. |
-| `NODE_ENV` | Ambiente; controla, entre outros pontos, o atributo `Secure` do cookie. |
+| Variável                 | Uso                                                                                |
+| ------------------------ | ---------------------------------------------------------------------------------- |
+| `DATABASE_URL`           | URL de conexão PostgreSQL usada pelo Prisma.                                       |
+| `JWT_ACCESS_SECRET`      | Segredo para assinar access tokens.                                                |
+| `JWT_ACCESS_TTL_SECONDS` | Duração do access token em segundos.                                               |
+| `REFRESH_TOKEN_TTL_DAYS` | Duração do refresh token em dias.                                                  |
+| `WEB_ORIGIN`             | Origem permitida pelo CORS; no desenvolvimento local, use `http://localhost:3000`. |
+| `PORT`                   | Porta HTTP da API; padrão `3001`.                                                  |
+| `NODE_ENV`               | Ambiente; controla, entre outros pontos, o atributo `Secure` do cookie.            |
 
 Com a configuração padrão, a API responde em `http://localhost:3001`.
 
@@ -55,16 +55,16 @@ O catálogo inicial de exercícios e grupos musculares é inserido pela migraç�
 
 As rotas privadas exigem `Authorization: Bearer <accessToken>`, exceto os endpoints públicos indicados.
 
-| Área | Rotas principais | Acesso |
-| --- | --- | --- |
-| Saúde | `GET /health`, `GET /health/ready` | Pública; readiness verifica o banco. |
-| Autenticação | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me` | `/auth/me` exige access token; refresh usa cookie. |
-| Catálogo | `GET /catalog` | Público. |
-| Perfil | `/me/profile`, `/me/snapshot` | Privado; snapshot é compatibilidade temporária com o frontend. |
-| Exercícios e fichas | `/muscle-groups`, `/exercises`, `/workout-plans` | Privado; exercícios públicos do catálogo são somente leitura. |
-| Sessões | `/workout-sessions` | Privado; inclui estado da sessão, séries, calendário e exportação CSV. |
-| Medidas | `/body-measurements` | Privado; inclui exportação CSV. |
-| Análises | `/analytics/dashboard`, `/analytics/evolution`, `/analytics/records`, `/analytics/insights` | Privado. |
+| Área                | Rotas principais                                                                            | Acesso                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Saúde               | `GET /health`, `GET /health/ready`                                                          | Pública; readiness verifica o banco.                                   |
+| Autenticação        | `/auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`, `/auth/me`                | `/auth/me` exige access token; refresh usa cookie.                     |
+| Catálogo            | `GET /catalog`                                                                              | Público.                                                               |
+| Perfil              | `/me/profile`, `/me/snapshot`                                                               | Privado; snapshot é compatibilidade temporária com o frontend.         |
+| Exercícios e fichas | `/muscle-groups`, `/exercises`, `/workout-plans`                                            | Privado; exercícios públicos do catálogo são somente leitura.          |
+| Sessões             | `/workout-sessions`                                                                         | Privado; inclui estado da sessão, séries, calendário e exportação CSV. |
+| Medidas             | `/body-measurements`                                                                        | Privado; inclui exportação CSV.                                        |
+| Análises            | `/analytics/dashboard`, `/analytics/evolution`, `/analytics/records`, `/analytics/insights` | Privado.                                                               |
 
 As consultas privadas são limitadas ao usuário autenticado. Fichas e exercícios personalizados são arquivados ao excluir; sessões e medidas podem ser excluídas definitivamente.
 
@@ -81,7 +81,7 @@ Execute a partir da raiz:
 ```sh
 pnpm --filter api dev
 pnpm --filter api build
-pnpm --filter api lint
+pnpm lint:api
 pnpm --filter api check-types
 pnpm --filter api test
 ```

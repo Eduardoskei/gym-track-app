@@ -1,7 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { subDays, startOfWeek, format } from "date-fns";
-import { BarChart3, CalendarRange, ChartNoAxesCombined, Filter, TrendingUp } from "lucide-react";
+import {
+  BarChart3,
+  CalendarRange,
+  ChartNoAxesCombined,
+  Filter,
+  TrendingUp,
+} from "lucide-react";
 import { useGym } from "@/features/gymtrack/context";
 import { Chart } from "@/features/gymtrack/charts";
 import { Empty, Loading, PageHead, pageMeta } from "@/features/gymtrack/ui";
@@ -15,12 +21,24 @@ import {
 } from "@/features/gymtrack/metrics";
 
 export const Route = createFileRoute("/evolucao")({
-  head: () => pageMeta("Evolução", "Gráficos e comparações calculados a partir do seu histórico."),
+  head: () =>
+    pageMeta(
+      "Evolução",
+      "Gráficos e comparações calculados a partir do seu histórico.",
+    ),
   component: Evolution,
 });
 
 type Indicator =
-  "volume" | "load" | "oneRm" | "weight" | "bmi" | "measure" | "frequency" | "duration" | "muscles";
+  | "volume"
+  | "load"
+  | "oneRm"
+  | "weight"
+  | "bmi"
+  | "measure"
+  | "frequency"
+  | "duration"
+  | "muscles";
 const measureOptions = [
   ["waist_cm", "Cintura"],
   ["abdomen_cm", "Abdômen"],
@@ -41,13 +59,19 @@ function Evolution() {
   const [muscle, setMuscle] = useState("");
   const [planId, setPlanId] = useState("");
   const [indicator, setIndicator] = useState<Indicator>("volume");
-  const [measure, setMeasure] = useState<(typeof measureOptions)[number][0]>("waist_cm");
+  const [measure, setMeasure] =
+    useState<(typeof measureOptions)[number][0]>("waist_cm");
 
   const result = useMemo(() => {
-    const end = range === "custom" && customEnd ? new Date(`${customEnd}T23:59:59`) : new Date();
+    const end =
+      range === "custom" && customEnd
+        ? new Date(`${customEnd}T23:59:59`)
+        : new Date();
     const days = range === "custom" ? 90 : Number(range);
     const start =
-      range === "custom" && customStart ? new Date(`${customStart}T00:00:00`) : subDays(end, days);
+      range === "custom" && customStart
+        ? new Date(`${customStart}T00:00:00`)
+        : subDays(end, days);
     const sessions = gym.data.sessions
       .filter(
         (session) =>
@@ -61,7 +85,8 @@ function Evolution() {
           (item) => item.workout_session_id === session.id,
         );
         return (
-          (!exerciseId || exercises.some((item) => item.exercise_id === exerciseId)) &&
+          (!exerciseId ||
+            exercises.some((item) => item.exercise_id === exerciseId)) &&
           (!muscle || exercises.some((item) => item.muscle_group === muscle))
         );
       })
@@ -92,8 +117,12 @@ function Evolution() {
       value: sessionStats(gym.data, session).minutes,
     }));
     const load = selectedExercises.flatMap((item) => {
-      const session = sessions.find((candidate) => candidate.id === item.workout_session_id);
-      const values = exerciseSets(gym.data, item).filter((set) => set.completed && !set.warmup);
+      const session = sessions.find(
+        (candidate) => candidate.id === item.workout_session_id,
+      );
+      const values = exerciseSets(gym.data, item).filter(
+        (set) => set.completed && !set.warmup,
+      );
       return session && values.length
         ? [
             {
@@ -104,28 +133,46 @@ function Evolution() {
         : [];
     });
     const oneRm = selectedExercises.flatMap((item) => {
-      const session = sessions.find((candidate) => candidate.id === item.workout_session_id);
+      const session = sessions.find(
+        (candidate) => candidate.id === item.workout_session_id,
+      );
       const estimates = exerciseSets(gym.data, item)
         .filter((set) => set.completed && !set.warmup)
         .map((set) => epley(set.weight_kg, set.reps))
         .filter((value): value is number => value !== null);
       return session && estimates.length
-        ? [{ label: dateLabel(session.started_at).slice(0, 5), value: Math.max(...estimates) }]
+        ? [
+            {
+              label: dateLabel(session.started_at).slice(0, 5),
+              value: Math.max(...estimates),
+            },
+          ]
         : [];
     });
     const weight = measurements
       .filter((item) => item.weight_kg)
-      .map((item) => ({ label: dateLabel(item.measured_at).slice(0, 5), value: item.weight_kg! }));
+      .map((item) => ({
+        label: dateLabel(item.measured_at).slice(0, 5),
+        value: item.weight_kg!,
+      }));
     const bmiPoints = measurements.flatMap((item) => {
       const value = bmi(item.weight_kg, gym.data.profile?.height_cm);
-      return value ? [{ label: dateLabel(item.measured_at).slice(0, 5), value }] : [];
+      return value
+        ? [{ label: dateLabel(item.measured_at).slice(0, 5), value }]
+        : [];
     });
     const measurePoints = measurements
       .filter((item) => item[measure])
-      .map((item) => ({ label: dateLabel(item.measured_at).slice(0, 5), value: item[measure]! }));
+      .map((item) => ({
+        label: dateLabel(item.measured_at).slice(0, 5),
+        value: item[measure]!,
+      }));
     const weeks = new Map<string, number>();
     sessions.forEach((session) => {
-      const key = format(startOfWeek(new Date(session.started_at), { weekStartsOn: 1 }), "dd/MM");
+      const key = format(
+        startOfWeek(new Date(session.started_at), { weekStartsOn: 1 }),
+        "dd/MM",
+      );
       weeks.set(key, (weeks.get(key) ?? 0) + 1);
     });
     const frequency = [...weeks].map(([label, value]) => ({ label, value }));
@@ -159,13 +206,25 @@ function Evolution() {
         muscles,
       },
     };
-  }, [customEnd, customStart, exerciseId, gym.data, measure, muscle, planId, range]);
+  }, [
+    customEnd,
+    customStart,
+    exerciseId,
+    gym.data,
+    measure,
+    muscle,
+    planId,
+    range,
+  ]);
 
   if (gym.loading) return <Loading />;
   if (!gym.user)
     return (
       <div className="page-body">
-        <PageHead title="Evolução" subtitle="Visualize tendências reais do seu desempenho." />
+        <PageHead
+          title="Evolução"
+          subtitle="Visualize tendências reais do seu desempenho."
+        />
         <Empty
           icon={ChartNoAxesCombined}
           title="Entre para ver sua evolução"
@@ -194,7 +253,11 @@ function Evolution() {
       unit: "kg",
       note: "Fórmula de Epley aplicada somente a séries de até 10 repetições.",
     },
-    weight: { label: "Peso corporal", unit: "kg", note: "Apenas datas com peso informado." },
+    weight: {
+      label: "Peso corporal",
+      unit: "kg",
+      note: "Apenas datas com peso informado.",
+    },
     bmi: {
       label: "IMC",
       unit: "",
@@ -360,14 +423,17 @@ function Evolution() {
           <div>
             <h2 className="panel-title">{config.label}</h2>
             <p className="panel-subtitle">
-              {dateLabel(result.start)} a {dateLabel(result.end)} · {config.note}
+              {dateLabel(result.start)} a {dateLabel(result.end)} ·{" "}
+              {config.note}
             </p>
           </div>
           <div className="chart-controls">
             <select
               className="field"
               value={indicator}
-              onChange={(event) => setIndicator(event.target.value as Indicator)}
+              onChange={(event) =>
+                setIndicator(event.target.value as Indicator)
+              }
             >
               <option value="volume">Volume</option>
               <option value="load">Carga</option>
@@ -383,7 +449,9 @@ function Evolution() {
               <select
                 className="field"
                 value={measure}
-                onChange={(event) => setMeasure(event.target.value as typeof measure)}
+                onChange={(event) =>
+                  setMeasure(event.target.value as typeof measure)
+                }
               >
                 {measureOptions.map(([key, label]) => (
                   <option key={key} value={key}>

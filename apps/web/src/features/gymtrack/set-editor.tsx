@@ -30,7 +30,8 @@ export function SetRow({
     setDraft(next);
     void run(() => saveSet(next, sessionId, exerciseId));
   };
-  const num = (value: string) => Math.max(0, Number(value.replace(",", ".")) || 0);
+  const num = (value: string) =>
+    Math.max(0, Number(value.replace(",", ".")) || 0);
   const previousLabel = previous
     ? unitLabel === "Segundos"
       ? `${previous.duration_seconds}s`
@@ -41,13 +42,17 @@ export function SetRow({
     <div className={`set-row ${draft.completed ? "completed" : ""}`}>
       <div className="set-grid">
         <span className="set-index">{index + 1}</span>
-        <span className="text-center text-xs text-muted-foreground">{previousLabel}</span>
+        <span className="text-center text-xs text-muted-foreground">
+          {previousLabel}
+        </span>
         <input
           aria-label={`${unitLabel} da série ${index + 1}`}
           inputMode="decimal"
           className="field"
           disabled={readOnly}
-          value={unitLabel === "Segundos" ? draft.duration_seconds : draft.weight_kg}
+          value={
+            unitLabel === "Segundos" ? draft.duration_seconds : draft.weight_kg
+          }
           onChange={(event) =>
             setDraft(
               unitLabel === "Segundos"
@@ -63,7 +68,9 @@ export function SetRow({
           className="field"
           value={draft.reps}
           disabled={readOnly || unitLabel === "Segundos"}
-          onChange={(event) => setDraft({ ...draft, reps: Math.round(num(event.target.value)) })}
+          onChange={(event) =>
+            setDraft({ ...draft, reps: Math.round(num(event.target.value)) })
+          }
           onBlur={() => save(draft)}
         />
         <Button
@@ -100,7 +107,9 @@ export function SetRow({
             type="checkbox"
             disabled={readOnly}
             checked={draft.warmup}
-            onChange={(event) => save({ ...draft, warmup: event.target.checked })}
+            onChange={(event) =>
+              save({ ...draft, warmup: event.target.checked })
+            }
           />{" "}
           Aquecimento
         </label>

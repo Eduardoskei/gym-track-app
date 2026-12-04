@@ -1,5 +1,11 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor, cleanup } from "@testing-library/react";
+import {
+  fireEvent,
+  render,
+  screen,
+  waitFor,
+  cleanup,
+} from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { GymProvider, useGym } from "@/features/gymtrack/context";
 
@@ -65,7 +71,11 @@ function renderApp() {
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.refreshAccessToken.mockResolvedValue(null);
-  mocks.catalog.mockResolvedValue({ exercises: [], muscles: [], exerciseMuscles: [] });
+  mocks.catalog.mockResolvedValue({
+    exercises: [],
+    muscles: [],
+    exerciseMuscles: [],
+  });
   mocks.getSnapshot.mockResolvedValue({
     profile: null,
     plans: [],
@@ -83,20 +93,37 @@ afterEach(() => cleanup());
 
 describe("GymTrack authentication flow", () => {
   it("creates an account through the API and updates the application session", async () => {
-    mocks.register.mockResolvedValue({ id: "user-1", email: "edu@example.com" });
+    mocks.register.mockResolvedValue({
+      id: "user-1",
+      email: "edu@example.com",
+    });
     renderApp();
 
     fireEvent.click(screen.getByRole("button", { name: "Abrir autenticação" }));
     fireEvent.click(
-      await screen.findByRole("button", { name: "Ainda não tem conta? Cadastre-se" }),
+      await screen.findByRole("button", {
+        name: "Ainda não tem conta? Cadastre-se",
+      }),
     );
-    fireEvent.change(screen.getByLabelText("Seu nome"), { target: { value: "Edu" } });
-    fireEvent.change(screen.getByLabelText("E-mail"), { target: { value: "edu@example.com" } });
-    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-segura-123" } });
-    fireEvent.submit(screen.getByRole("button", { name: "Criar conta" }).closest("form")!);
+    fireEvent.change(screen.getByLabelText("Seu nome"), {
+      target: { value: "Edu" },
+    });
+    fireEvent.change(screen.getByLabelText("E-mail"), {
+      target: { value: "edu@example.com" },
+    });
+    fireEvent.change(screen.getByLabelText("Senha"), {
+      target: { value: "senha-segura-123" },
+    });
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Criar conta" }).closest("form")!,
+    );
 
     await waitFor(() =>
-      expect(mocks.register).toHaveBeenCalledWith("Edu", "edu@example.com", "senha-segura-123"),
+      expect(mocks.register).toHaveBeenCalledWith(
+        "Edu",
+        "edu@example.com",
+        "senha-segura-123",
+      ),
     );
     expect(await screen.findByText("edu@example.com")).toBeInTheDocument();
     expect(mocks.invalidate).toHaveBeenCalled();
@@ -110,16 +137,31 @@ describe("GymTrack authentication flow", () => {
     fireEvent.change(await screen.findByLabelText("E-mail"), {
       target: { value: "edu@example.com" },
     });
-    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-segura-123" } });
-    expect(screen.getByRole("button", { name: "Continuar com Google" })).toBeDisabled();
-    fireEvent.click(screen.getByRole("button", { name: "Esqueci minha senha" }));
-    expect(screen.getByRole("button", { name: "Recuperação indisponível" })).toBeDisabled();
+    fireEvent.change(screen.getByLabelText("Senha"), {
+      target: { value: "senha-segura-123" },
+    });
+    expect(
+      screen.getByRole("button", { name: "Continuar com Google" }),
+    ).toBeDisabled();
+    fireEvent.click(
+      screen.getByRole("button", { name: "Esqueci minha senha" }),
+    );
+    expect(
+      screen.getByRole("button", { name: "Recuperação indisponível" }),
+    ).toBeDisabled();
     fireEvent.click(screen.getByRole("button", { name: "Voltar ao login" }));
-    fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "senha-segura-123" } });
-    fireEvent.submit(screen.getByRole("button", { name: "Entrar" }).closest("form")!);
+    fireEvent.change(screen.getByLabelText("Senha"), {
+      target: { value: "senha-segura-123" },
+    });
+    fireEvent.submit(
+      screen.getByRole("button", { name: "Entrar" }).closest("form")!,
+    );
 
     await waitFor(() =>
-      expect(mocks.login).toHaveBeenCalledWith("edu@example.com", "senha-segura-123"),
+      expect(mocks.login).toHaveBeenCalledWith(
+        "edu@example.com",
+        "senha-segura-123",
+      ),
     );
     expect(await screen.findByText("edu@example.com")).toBeInTheDocument();
   });

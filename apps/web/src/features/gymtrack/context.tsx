@@ -1,14 +1,38 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState,
+  type ReactNode,
+} from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogDescription,
+} from "@/components/ui/dialog";
 import { Toaster } from "@/components/ui/sonner";
 import { Dumbbell, Mail, LoaderCircle } from "lucide-react";
 import { toast } from "sonner";
-import { api, apiErrorMessage, login, logout, refreshAccessToken, register } from "@/lib/api";
+import {
+  api,
+  apiErrorMessage,
+  login,
+  logout,
+  refreshAccessToken,
+  register,
+} from "@/lib/api";
 import { catalogOptions, getSnapshot } from "@/lib/gym.functions";
-import { emptySnapshot, type Snapshot, type Exercise, type MuscleGroup, type ExerciseMuscleGroup } from "./types";
+import {
+  emptySnapshot,
+  type Snapshot,
+  type Exercise,
+  type MuscleGroup,
+  type ExerciseMuscleGroup,
+} from "./types";
 import type { ApiUser } from "@/lib/api";
 interface GymContextValue {
   user: ApiUser | null;
@@ -43,7 +67,9 @@ export function GymProvider({ children }: { children: ReactNode }) {
       try {
         const token = await refreshAccessToken();
         if (token) {
-          const { data } = await api.get<{ id: string; email: string }>("/auth/me");
+          const { data } = await api.get<{ id: string; email: string }>(
+            "/auth/me",
+          );
           if (mounted) setUser({ id: data.id, email: data.email });
         }
       } catch {
@@ -106,7 +132,8 @@ export function GymProvider({ children }: { children: ReactNode }) {
     (item, index, all) =>
       all.findIndex(
         (other) =>
-          other.exercise_id === item.exercise_id && other.muscle_group_id === item.muscle_group_id,
+          other.exercise_id === item.exercise_id &&
+          other.muscle_group_id === item.muscle_group_id,
       ) === index,
   );
   return (
@@ -120,7 +147,8 @@ export function GymProvider({ children }: { children: ReactNode }) {
         ],
         muscles: catalog.data?.muscles ?? [],
         exerciseMuscles,
-        loading: authLoading || catalog.isPending || (!!user && query.isPending),
+        loading:
+          authLoading || catalog.isPending || (!!user && query.isPending),
         requireAuth,
         refresh,
         run,
@@ -182,7 +210,11 @@ function AuthDialog() {
       if (mode === "forgot") {
         setNotice("A recuperação por e-mail ainda não está disponível.");
       } else if (mode === "signup") {
-        const user = await register(String(fields.get("name") ?? ""), email, password);
+        const user = await register(
+          String(fields.get("name") ?? ""),
+          email,
+          password,
+        );
         await authenticate(user);
         toast.success("Conta criada. Bem-vindo ao GymTrack!");
       } else {
@@ -220,7 +252,12 @@ function AuthDialog() {
           {mode === "signup" && (
             <label>
               <span className="field-label">Seu nome</span>
-              <input name="name" className="field" required autoComplete="name" />
+              <input
+                name="name"
+                className="field"
+                required
+                autoComplete="name"
+              />
             </label>
           )}
           <label>
@@ -243,7 +280,9 @@ function AuthDialog() {
                 className="field"
                 required
                 minLength={8}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                autoComplete={
+                  mode === "signup" ? "new-password" : "current-password"
+                }
                 placeholder="Pelo menos 8 caracteres"
               />
             </label>
@@ -267,7 +306,9 @@ function AuthDialog() {
               variant="link"
               onClick={() => {
                 setMode("forgot");
-                setNotice("A recuperação por e-mail ainda não está disponível.");
+                setNotice(
+                  "A recuperação por e-mail ainda não está disponível.",
+                );
               }}
             >
               Esqueci minha senha
@@ -276,8 +317,14 @@ function AuthDialog() {
         </form>
         {mode !== "forgot" && (
           <div className="grid gap-2">
-            <div className="text-center text-xs text-muted-foreground my-2">ou continue com</div>
-            <Button variant="outline" disabled title="Login com Google ainda não disponível">
+            <div className="text-center text-xs text-muted-foreground my-2">
+              ou continue com
+            </div>
+            <Button
+              variant="outline"
+              disabled
+              title="Login com Google ainda não disponível"
+            >
               <GoogleLogo />
               Continuar com Google
             </Button>

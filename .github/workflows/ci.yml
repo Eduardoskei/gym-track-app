@@ -40,7 +40,7 @@ jobs:
           filters: |
             api:
               - 'apps/api/**'
-              - 'packages/eslint-config/**'
+              - 'biome.json'
               - 'packages/typescript-config/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -51,7 +51,7 @@ jobs:
             web:
               - 'apps/web/**'
               - 'packages/ui/**'
-              - 'packages/eslint-config/**'
+              - 'biome.json'
               - 'packages/typescript-config/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
@@ -85,8 +85,8 @@ jobs:
       - name: Run tests
         run: pnpm --filter api test
 
-      - name: Run lint
-        run: pnpm --filter api lint
+      - name: Run Biome
+        run: pnpm lint:api
 
       - name: Check types
         run: pnpm --filter api check-types
@@ -119,8 +119,8 @@ jobs:
       - name: Run tests
         run: pnpm --filter web test
 
-      - name: Run lint
-        run: pnpm --filter web lint
+      - name: Run Biome
+        run: pnpm lint:web
 
       - name: Check types
         run: pnpm --filter web check-types

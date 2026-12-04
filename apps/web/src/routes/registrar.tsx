@@ -33,10 +33,15 @@ import {
   records,
   sessionStats,
 } from "@/features/gymtrack/metrics";
-import type { Session, SessionExercise, SetRecord } from "@/features/gymtrack/types";
+import type {
+  Session,
+  SessionExercise,
+  SetRecord,
+} from "@/features/gymtrack/types";
 
 export const Route = createFileRoute("/registrar")({
-  head: () => pageMeta("Registrar treino", "Registre cada série com poucos toques."),
+  head: () =>
+    pageMeta("Registrar treino", "Registre cada série com poucos toques."),
   component: RegisterWorkout,
 });
 
@@ -45,7 +50,9 @@ function RegisterWorkout() {
   const [busy, setBusy] = useState(false);
   const [finishedId, setFinishedId] = useState<string | null>(null);
   const [now, setNow] = useState(Date.now());
-  const [rest, setRest] = useState<{ remaining: number; total: number } | null>(null);
+  const [rest, setRest] = useState<{ remaining: number; total: number } | null>(
+    null,
+  );
 
   const active = gym.data.sessions.find(
     (session) => session.status === "active" || session.status === "paused",
@@ -62,7 +69,9 @@ function RegisterWorkout() {
         setRest(
           (current) =>
             current &&
-            (current.remaining > 1 ? { ...current, remaining: current.remaining - 1 } : null),
+            (current.remaining > 1
+              ? { ...current, remaining: current.remaining - 1 }
+              : null),
         ),
       1000,
     );
@@ -73,13 +82,18 @@ function RegisterWorkout() {
   if (!gym.user) {
     return (
       <div className="page-body">
-        <PageHead title="Registrar treino" subtitle="Seu treino salvo série por série." />
+        <PageHead
+          title="Registrar treino"
+          subtitle="Seu treino salvo série por série."
+        />
         <Empty
           icon={Play}
           title="Entre antes de começar"
           description="Assim seu progresso fica salvo mesmo se você atualizar ou fechar a página."
         >
-          <Button onClick={() => gym.setAuthOpen(true)}>Entrar no GymTrack</Button>
+          <Button onClick={() => gym.setAuthOpen(true)}>
+            Entrar no GymTrack
+          </Button>
         </Empty>
       </div>
     );
@@ -88,14 +102,24 @@ function RegisterWorkout() {
   const finished = finishedId
     ? gym.data.sessions.find((session) => session.id === finishedId)
     : null;
-  if (finished) return <WorkoutSummary session={finished} onClose={() => setFinishedId(null)} />;
+  if (finished)
+    return (
+      <WorkoutSummary session={finished} onClose={() => setFinishedId(null)} />
+    );
   if (!active) {
     const plans = gym.data.plans.filter((plan) => !plan.archived);
     const begin = async (planId?: string) => {
       setBusy(true);
       const plan = plans.find((item) => item.id === planId);
       await gym.run(
-        () => startSession(gym.user!.id, gym.data, gym.exercises, gym.muscles, plan),
+        () =>
+          startSession(
+            gym.user!.id,
+            gym.data,
+            gym.exercises,
+            gym.muscles,
+            plan,
+          ),
         plan ? `${plan.name} iniciado` : "Treino livre iniciado",
       );
       setBusy(false);
@@ -106,7 +130,11 @@ function RegisterWorkout() {
           title="Começar treino"
           subtitle="Escolha uma ficha ou monte um treino livre durante a sessão."
         >
-          <Button variant="outline" disabled={busy} onClick={() => void begin()}>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => void begin()}
+          >
             <Plus /> Treino livre
           </Button>
         </PageHead>
@@ -130,7 +158,8 @@ function RegisterWorkout() {
                     <strong>{plan.name}</strong>
                     <small>
                       {items.length} exercícios ·{" "}
-                      {items.reduce((sum, item) => sum + item.planned_sets, 0)} séries planejadas
+                      {items.reduce((sum, item) => sum + item.planned_sets, 0)}{" "}
+                      séries planejadas
                     </small>
                   </span>
                   <Play />
@@ -197,10 +226,13 @@ function ActiveWorkout({
     .flatMap((exercise) => exerciseSets(gym.data, exercise))
     .filter((set) => set.completed).length;
   const available = gym.exercises.filter(
-    (exercise) => !sessionExercises.some((item) => item.exercise_id === exercise.id),
+    (exercise) =>
+      !sessionExercises.some((item) => item.exercise_id === exercise.id),
   );
 
-  const changeStatus = async (status: "active" | "paused" | "completed" | "cancelled") => {
+  const changeStatus = async (
+    status: "active" | "paused" | "completed" | "cancelled",
+  ) => {
     if (
       status === "cancelled" &&
       !window.confirm(
@@ -210,7 +242,9 @@ function ActiveWorkout({
       return;
     if (
       status === "completed" &&
-      !window.confirm(`Finalizar o treino com ${completedSets} séries concluídas?`)
+      !window.confirm(
+        `Finalizar o treino com ${completedSets} séries concluídas?`,
+      )
     )
       return;
     setBusy(true);
@@ -232,14 +266,21 @@ function ActiveWorkout({
             {dateLabel(session.started_at)} · {completedSets} séries concluídas
           </p>
         </div>
-        <div className="session-clock" aria-label={`Duração ${clock(elapsed(session, now))}`}>
+        <div
+          className="session-clock"
+          aria-label={`Duração ${clock(elapsed(session, now))}`}
+        >
           <Clock3 /> {clock(elapsed(session, now))}
         </div>
       </div>
 
       <div className="workout-actions">
         {session.status === "active" ? (
-          <Button variant="outline" disabled={busy} onClick={() => void changeStatus("paused")}>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => void changeStatus("paused")}
+          >
             <Pause /> Pausar
           </Button>
         ) : (
@@ -247,10 +288,17 @@ function ActiveWorkout({
             <Play /> Retomar
           </Button>
         )}
-        <Button variant="outline" disabled={busy} onClick={() => void changeStatus("cancelled")}>
+        <Button
+          variant="outline"
+          disabled={busy}
+          onClick={() => void changeStatus("cancelled")}
+        >
           <CircleStop /> Cancelar
         </Button>
-        <Button disabled={busy || !completedSets} onClick={() => void changeStatus("completed")}>
+        <Button
+          disabled={busy || !completedSets}
+          onClick={() => void changeStatus("completed")}
+        >
           <Square /> Finalizar
         </Button>
       </div>
@@ -269,7 +317,12 @@ function ActiveWorkout({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => setRest({ remaining: rest.remaining + 30, total: rest.total + 30 })}
+              onClick={() =>
+                setRest({
+                  remaining: rest.remaining + 30,
+                  total: rest.total + 30,
+                })
+              }
             >
               +30s
             </Button>
@@ -293,7 +346,10 @@ function ActiveWorkout({
             exercise={exercise}
             onRest={() =>
               exercise.rest_seconds > 0 &&
-              setRest({ remaining: exercise.rest_seconds, total: exercise.rest_seconds })
+              setRest({
+                remaining: exercise.rest_seconds,
+                total: exercise.rest_seconds,
+              })
             }
           />
         ))}
@@ -322,10 +378,13 @@ function ActiveWorkout({
             variant="outline"
             disabled={!available.length}
             onClick={() => {
-              const exercise = gym.exercises.find((item) => item.id === exerciseId) ?? available[0];
+              const exercise =
+                gym.exercises.find((item) => item.id === exerciseId) ??
+                available[0];
               if (!exercise) return;
               const muscle =
-                gym.muscles.find((item) => item.id === exercise.muscle_group_id)?.name ?? "";
+                gym.muscles.find((item) => item.id === exercise.muscle_group_id)
+                  ?.name ?? "";
               void gym.run(
                 () =>
                   addSessionExercise(
@@ -347,7 +406,13 @@ function ActiveWorkout({
   );
 }
 
-function ExerciseLogger({ exercise, onRest }: { exercise: SessionExercise; onRest: () => void }) {
+function ExerciseLogger({
+  exercise,
+  onRest,
+}: {
+  exercise: SessionExercise;
+  onRest: () => void;
+}) {
   const gym = useGym();
   const sets = exerciseSets(gym.data, exercise);
   const previous = previousSets(
@@ -361,7 +426,9 @@ function ExerciseLogger({ exercise, onRest }: { exercise: SessionExercise; onRes
     <section className="session-exercise">
       <div className="exercise-log-head">
         <div>
-          <span className="badge-muted">{exercise.muscle_group || "Exercício"}</span>
+          <span className="badge-muted">
+            {exercise.muscle_group || "Exercício"}
+          </span>
           <h2>{exercise.name}</h2>
           <p>
             {exercise.rest_seconds
@@ -374,7 +441,15 @@ function ExerciseLogger({ exercise, onRest }: { exercise: SessionExercise; onRes
             type="button"
             size="sm"
             variant="outline"
-            onClick={() => void gym.run(() => createSet(exercise.workout_session_id, exercise.id, sets.length))}
+            onClick={() =>
+              void gym.run(() =>
+                createSet(
+                  exercise.workout_session_id,
+                  exercise.id,
+                  sets.length,
+                ),
+              )
+            }
           >
             <Plus /> Série
           </Button>
@@ -385,7 +460,9 @@ function ExerciseLogger({ exercise, onRest }: { exercise: SessionExercise; onRes
             aria-label={`Remover ${exercise.name}`}
             onClick={() =>
               window.confirm(`Remover “${exercise.name}” desta sessão?`) &&
-              void gym.run(() => removeSessionExercise(exercise.workout_session_id, exercise.id))
+              void gym.run(() =>
+                removeSessionExercise(exercise.workout_session_id, exercise.id),
+              )
             }
           >
             <Trash2 />
@@ -437,15 +514,25 @@ function previousSets(
     );
   return previousExercise
     ? sets
-        .filter((set) => set.workout_session_exercise_id === previousExercise.id)
+        .filter(
+          (set) => set.workout_session_exercise_id === previousExercise.id,
+        )
         .sort((a, b) => a.position - b.position)
     : [];
 }
 
-function WorkoutSummary({ session, onClose }: { session: Session; onClose: () => void }) {
+function WorkoutSummary({
+  session,
+  onClose,
+}: {
+  session: Session;
+  onClose: () => void;
+}) {
   const gym = useGym();
   const stats = sessionStats(gym.data, session);
-  const sessionRecords = records(gym.data).filter((record) => record.sessionId === session.id);
+  const sessionRecords = records(gym.data).filter(
+    (record) => record.sessionId === session.id,
+  );
   return (
     <div className="page-body summary-page">
       <span className="summary-icon">
@@ -489,7 +576,11 @@ function WorkoutSummary({ session, onClose }: { session: Session; onClose: () =>
                 ? "Novo recorde pessoal"
                 : `${sessionRecords.length} novos recordes`}
             </strong>
-            <p>{sessionRecords.map((record) => `${record.type}: ${record.name}`).join(" · ")}</p>
+            <p>
+              {sessionRecords
+                .map((record) => `${record.type}: ${record.name}`)
+                .join(" · ")}
+            </p>
           </div>
         </div>
       )}
