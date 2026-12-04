@@ -1935,7 +1935,8 @@ textarea.field {
     transform 160ms var(--ease-out);
 }
 .nav-link.active {
-  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary) 16%, transparent);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in oklch, var(--primary) 16%, transparent);
 }
 .app-topbar {
   height: 72px;
@@ -2290,7 +2291,10 @@ textarea.field {
     min-height: 46px;
   }
   .set-grid {
-    grid-template-columns: 24px minmax(38px, 0.9fr) minmax(44px, 1fr) minmax(42px, 0.9fr) 34px 24px;
+    grid-template-columns: 24px minmax(38px, 0.9fr) minmax(44px, 1fr) minmax(
+        42px,
+        0.9fr
+      ) 34px 24px;
     gap: 5px;
   }
   .set-grid .field {

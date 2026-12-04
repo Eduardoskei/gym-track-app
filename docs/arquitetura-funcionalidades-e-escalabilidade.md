@@ -96,14 +96,14 @@ Arquivos de configuração importantes:
 
 ## Rotas da aplicação web
 
-| Rota | Conteúdo |
-| --- | --- |
-| `/` | Visão geral, KPIs e insights simples calculados no cliente |
-| `/treinos` | Catálogo/gestão de exercícios e fichas |
-| `/registrar` | Início e edição de sessão, exercícios e séries |
-| `/historico` | Histórico, calendário e exportação de sessões |
-| `/evolucao` | Gráficos e comparações de evolução |
-| `/perfil` | Perfil, medidas corporais e exportação |
+| Rota              | Conteúdo                                                           |
+| ----------------- | ------------------------------------------------------------------ |
+| `/`               | Visão geral, KPIs e insights simples calculados no cliente         |
+| `/treinos`        | Catálogo/gestão de exercícios e fichas                             |
+| `/registrar`      | Início e edição de sessão, exercícios e séries                     |
+| `/historico`      | Histórico, calendário e exportação de sessões                      |
+| `/evolucao`       | Gráficos e comparações de evolução                                 |
+| `/perfil`         | Perfil, medidas corporais e exportação                             |
 | `/reset-password` | Página de redefinição; o backend ainda não oferece o fluxo efetivo |
 
 A navegação e as rotas são definidas por TanStack Router; a árvore gerada (`routeTree.gen.ts`) é artefato do roteador. A experiência usa componentes Radix/shadcn locais, Tailwind CSS, Recharts, Lucide, Sonner e tema claro/escuro salvo em `localStorage`. Esse armazenamento local é uma preferência visual, não o armazenamento principal dos dados de treino.
@@ -112,18 +112,18 @@ A navegação e as rotas são definidas por TanStack Router; a árvore gerada (`
 
 Rotas privadas usam `Authorization: Bearer <accessToken>`, exceto `/catalog`, `/health` e as operações públicas de autenticação. As consultas privadas derivam o `userId` do JWT.
 
-| Área | Operações disponíveis |
-| --- | --- |
-| Saúde | `GET /health`, `GET /health/ready` (readiness consulta o PostgreSQL) |
-| Autenticação | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`; `GET /auth/me`; endpoints de recuperação/verificação ainda não implementados plenamente |
-| Catálogo | `GET /catalog`, `GET /muscle-groups` |
-| Perfil/compatibilidade | `GET/PATCH /me/profile`, `GET /me/snapshot` |
-| Exercícios | `GET /exercises`, `GET /exercises/:id`, `POST /exercises`, `PATCH /exercises/:id`, `DELETE /exercises/:id`, `POST /exercises/:id/restore` |
-| Fichas | `GET /workout-plans`, `GET /workout-plans/:id`, `POST /workout-plans`, `PUT /workout-plans/:id`, `POST /workout-plans/:id/duplicate`, `DELETE /workout-plans/:id`, `POST /workout-plans/:id/restore` |
-| Sessões | `GET /workout-sessions`, `/active`, `/:id`, `/:id/summary`, `/calendar`, `/export.csv`; `POST /workout-sessions`, `/:id/pause`, `/:id/resume`, `/:id/complete`, `/:id/cancel`; `PATCH/DELETE /:id` |
-| Exercícios/séries da sessão | Criar/editar/remover em `/workout-sessions/:sessionId/exercises` e `/workout-sessions/:sessionId/exercises/:exerciseId/sets` |
-| Medidas | `GET /body-measurements`, `GET /:id`, `POST /`, `PATCH/DELETE /:id`, `GET /export.csv` |
-| Analytics | `GET /analytics/dashboard`, `/evolution`, `/records`, `/insights`, `/exercises/:id/last-performance` |
+| Área                        | Operações disponíveis                                                                                                                                                                                |
+| --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Saúde                       | `GET /health`, `GET /health/ready` (readiness consulta o PostgreSQL)                                                                                                                                 |
+| Autenticação                | `POST /auth/register`, `/auth/login`, `/auth/refresh`, `/auth/logout`; `GET /auth/me`; endpoints de recuperação/verificação ainda não implementados plenamente                                       |
+| Catálogo                    | `GET /catalog`, `GET /muscle-groups`                                                                                                                                                                 |
+| Perfil/compatibilidade      | `GET/PATCH /me/profile`, `GET /me/snapshot`                                                                                                                                                          |
+| Exercícios                  | `GET /exercises`, `GET /exercises/:id`, `POST /exercises`, `PATCH /exercises/:id`, `DELETE /exercises/:id`, `POST /exercises/:id/restore`                                                            |
+| Fichas                      | `GET /workout-plans`, `GET /workout-plans/:id`, `POST /workout-plans`, `PUT /workout-plans/:id`, `POST /workout-plans/:id/duplicate`, `DELETE /workout-plans/:id`, `POST /workout-plans/:id/restore` |
+| Sessões                     | `GET /workout-sessions`, `/active`, `/:id`, `/:id/summary`, `/calendar`, `/export.csv`; `POST /workout-sessions`, `/:id/pause`, `/:id/resume`, `/:id/complete`, `/:id/cancel`; `PATCH/DELETE /:id`   |
+| Exercícios/séries da sessão | Criar/editar/remover em `/workout-sessions/:sessionId/exercises` e `/workout-sessions/:sessionId/exercises/:exerciseId/sets`                                                                         |
+| Medidas                     | `GET /body-measurements`, `GET /:id`, `POST /`, `PATCH/DELETE /:id`, `GET /export.csv`                                                                                                               |
+| Analytics                   | `GET /analytics/dashboard`, `/evolution`, `/records`, `/insights`, `/exercises/:id/last-performance`                                                                                                 |
 
 Os filtros, formatos de payload e transições de estado estão descritos no [contrato de rotas](rotas-sistema-legado.txt). Esse arquivo contém decisões de referência e requisitos para evolução; confira o controlador antes de depender de qualquer detalhe específico ainda não exercitado pela interface.
 
@@ -131,15 +131,15 @@ Os filtros, formatos de payload e transições de estado estão descritos no [co
 
 O schema usa UUIDs, enums para modalidade de registro/status/tipo de meta, chaves estrangeiras, timestamps, índices e restrições únicas. Entidades principais:
 
-| Entidade | Responsabilidade |
-| --- | --- |
-| `User`, `Profile` | Conta e dados pessoais/meta semanal |
-| `RefreshToken`, `PasswordResetToken` | Ciclo de tokens de autenticação; reset está preparado no schema, sem fluxo funcional |
-| `MuscleGroup`, `Exercise`, `ExerciseMuscleGroup` | Catálogo público e exercícios personalizados |
-| `WorkoutPlan`, `WorkoutPlanExercise` | Planejamento das fichas e itens ordenados |
-| `WorkoutSession`, `WorkoutSessionExercise`, `ExerciseSet` | Execução, snapshot do exercício, cronologia e valores das séries |
-| `BodyMeasurement` | Histórico de medidas por usuário |
-| `Goal` | Estrutura de metas (`weight`, `load`, `sessions`), ainda sem telas/rotas de gestão |
+| Entidade                                                  | Responsabilidade                                                                     |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| `User`, `Profile`                                         | Conta e dados pessoais/meta semanal                                                  |
+| `RefreshToken`, `PasswordResetToken`                      | Ciclo de tokens de autenticação; reset está preparado no schema, sem fluxo funcional |
+| `MuscleGroup`, `Exercise`, `ExerciseMuscleGroup`          | Catálogo público e exercícios personalizados                                         |
+| `WorkoutPlan`, `WorkoutPlanExercise`                      | Planejamento das fichas e itens ordenados                                            |
+| `WorkoutSession`, `WorkoutSessionExercise`, `ExerciseSet` | Execução, snapshot do exercício, cronologia e valores das séries                     |
+| `BodyMeasurement`                                         | Histórico de medidas por usuário                                                     |
+| `Goal`                                                    | Estrutura de metas (`weight`, `load`, `sessions`), ainda sem telas/rotas de gestão   |
 
 O schema mantém planejamento e execução separados; snapshots nos exercícios de sessão preservam o nome, grupo, modalidade e descanso apesar de mudanças posteriores no catálogo. Exercícios e fichas têm arquivamento lógico; sessão e medidas podem ser excluídas.
 

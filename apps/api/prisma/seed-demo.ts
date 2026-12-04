@@ -40,10 +40,14 @@ async function seed() {
     },
     select: { id: true, name: true, muscleGroup: { select: { name: true } } },
   });
-  const exerciseByName = new Map(exercises.map((exercise) => [exercise.name, exercise]));
+  const exerciseByName = new Map(
+    exercises.map((exercise) => [exercise.name, exercise]),
+  );
   for (const name of ["Supino reto", "Agachamento livre", "Remada curvada"])
     if (!exerciseByName.has(name))
-      throw new Error(`Exercício de catálogo ausente: ${name}. Aplique as migrações primeiro.`);
+      throw new Error(
+        `Exercício de catálogo ausente: ${name}. Aplique as migrações primeiro.`,
+      );
 
   const userId = randomUUID();
   await prisma.$transaction(async (tx) => {
@@ -69,7 +73,8 @@ async function seed() {
       data: {
         userId,
         name: "Treino A/B — demonstração",
-        description: "Ficha de exemplo para explorar histórico, volume e recordes.",
+        description:
+          "Ficha de exemplo para explorar histórico, volume e recordes.",
         days: [1, 2, 4, 5],
       },
     });
@@ -110,7 +115,10 @@ async function seed() {
           data: {
             userId,
             workoutPlanId: plan.id,
-            name: sessionNumber % 2 === 0 ? "Treino A — superiores" : "Treino B — inferiores",
+            name:
+              sessionNumber % 2 === 0
+                ? "Treino A — superiores"
+                : "Treino B — inferiores",
             status: "completed",
             startedAt,
             endedAt: new Date(startedAt.getTime() + 58 * 60_000),

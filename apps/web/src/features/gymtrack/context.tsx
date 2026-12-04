@@ -207,7 +207,9 @@ function AuthDialog() {
       await authenticate(user);
       toast.success("Bem-vindo à conta de demonstração!");
     } catch (error) {
-      setNotice(apiErrorMessage(error, "Não foi possível entrar na conta demo."));
+      setNotice(
+        apiErrorMessage(error, "Não foi possível entrar na conta demo."),
+      );
     } finally {
       setBusy(false);
     }
