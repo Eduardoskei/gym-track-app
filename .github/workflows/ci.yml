@@ -9,8 +9,61 @@ permissions:
   contents: read
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      api: ${{ steps.manual.outputs.api || steps.filter.outputs.api }}
+      web: ${{ steps.manual.outputs.web || steps.filter.outputs.web }}
+    steps:
+      - name: Checkout repository
+        if: github.event_name != 'pull_request' && github.ref_type != 'tag' && github.event_name != 'workflow_dispatch'
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Run all checks for manual or tag runs
+        id: manual
+        if: github.event_name == 'workflow_dispatch' || github.ref_type == 'tag'
+        run: |
+          echo "api=true" >> "$GITHUB_OUTPUT"
+          echo "web=true" >> "$GITHUB_OUTPUT"
+
+      - name: Filter changed paths
+        id: filter
+        if: github.event_name != 'workflow_dispatch' && github.ref_type != 'tag'
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          filters: |
+            api:
+              - 'apps/api/**'
+              - 'packages/eslint-config/**'
+              - 'packages/typescript-config/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+              - 'turbo.json'
+              - '.github/workflows/**'
+            web:
+              - 'apps/web/**'
+              - 'packages/ui/**'
+              - 'packages/eslint-config/**'
+              - 'packages/typescript-config/**'
+              - 'package.json'
+              - 'pnpm-lock.yaml'
+              - 'pnpm-workspace.yaml'
+              - '.npmrc'
+              - 'turbo.json'
+              - '.github/workflows/**'
+
   backend:
     name: Backend - Tests and Build
+    needs: changes
+    if: ${{ needs.changes.outputs.api == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -30,13 +83,21 @@ jobs:
         run: pnpm install --frozen-lockfile
       
       - name: Run tests
-        run: pnpm --filter ./apps/api test
+        run: pnpm --filter api test
+
+      - name: Run lint
+        run: pnpm --filter api lint
+
+      - name: Check types
+        run: pnpm --filter api check-types
 
       - name: Run build
-        run: pnpm --filter ./apps/api build
+        run: pnpm --filter api build
 
   frontend:
     name: Frontend - Tests and Build
+    needs: changes
+    if: ${{ needs.changes.outputs.web == 'true' }}
     runs-on: ubuntu-latest
 
     steps:
@@ -56,7 +117,40 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Run tests
-        run: pnpm --filter ./apps/frontend test
+        run: pnpm --filter web test
+
+      - name: Run lint
+        run: pnpm --filter web lint
+
+      - name: Check types
+        run: pnpm --filter web check-types
 
       - name: Run build
-        run: pnpm --filter ./apps/frontend build
+        run: pnpm --filter web build
+
+  ci-status:
+    name: CI status
+    if: ${{ always() }}
+    needs: [changes, backend, frontend]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require all selected checks to pass
+        env:
+          CHANGES_RESULT: ${{ needs.changes.result }}
+          BACKEND_RESULT: ${{ needs.backend.result }}
+          FRONTEND_RESULT: ${{ needs.frontend.result }}
+        run: |
+          if [ "$CHANGES_RESULT" != "success" ]; then
+            echo "Path detection did not complete successfully."
+            exit 1
+          fi
+
+          for result in "$BACKEND_RESULT" "$FRONTEND_RESULT"; do
+            case "$result" in
+              success|skipped) ;;
+              *)
+                echo "A selected CI job ended with status: $result"
+                exit 1
+                ;;
+            esac
+          done
