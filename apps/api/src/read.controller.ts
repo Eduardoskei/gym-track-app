@@ -17,13 +17,28 @@ import {
   Min,
   MaxLength,
 } from "class-validator";
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiPropertyOptional,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 import { PrismaService } from "./prisma.service";
 import { JwtAuthGuard, AuthRequest } from "./security";
 
 @Controller()
+@ApiTags("Catálogo")
 export class CatalogController {
   constructor(private readonly db: PrismaService) {}
-  @Get("catalog") async catalog() {
+  @Get("catalog")
+  @ApiOperation({ summary: "Consultar catálogo público" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Exercícios públicos, grupos musculares e relações entre eles.",
+  })
+  async catalog() {
     const [exercises, muscles, links] = await Promise.all([
       this.db.exercise.findMany({
         where: { userId: null, archived: false },
@@ -38,28 +53,66 @@ export class CatalogController {
   }
 }
 class ProfilePatch {
-  @IsOptional() @IsString() @MaxLength(120) displayName?: string;
-  @IsOptional() @IsDateString() birthDate?: string | null;
-  @IsOptional() @IsNumber() @Min(0.01) @Max(299.99) heightCm?: number | null;
-  @IsOptional() @IsString() @MaxLength(500) objective?: string | null;
-  @IsOptional() @IsInt() @Min(1) @Max(7) weeklyGoal?: number;
-  @IsOptional() @IsNumber() @Min(0.01) targetWeight?: number | null;
+  @ApiPropertyOptional({ maxLength: 120, example: "Edu" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  displayName?: string;
+  @ApiPropertyOptional({ type: String, format: "date", nullable: true })
+  @IsOptional()
+  @IsDateString()
+  birthDate?: string | null;
+  @ApiPropertyOptional({ minimum: 0.01, maximum: 299.99, nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  @Max(299.99)
+  heightCm?: number | null;
+  @ApiPropertyOptional({ maxLength: 500, nullable: true })
+  @IsOptional()
+  @IsString()
+  @MaxLength(500)
+  objective?: string | null;
+  @ApiPropertyOptional({ minimum: 1, maximum: 7, example: 4 })
+  @IsOptional()
+  @IsInt()
+  @Min(1)
+  @Max(7)
+  weeklyGoal?: number;
+  @ApiPropertyOptional({ minimum: 0.01, nullable: true })
+  @IsOptional()
+  @IsNumber()
+  @Min(0.01)
+  targetWeight?: number | null;
 }
 @Controller("me")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Perfil")
+@ApiBearerAuth()
 export class ProfileController {
   constructor(private readonly db: PrismaService) {}
-  @Get("profile") async get(@Req() req: AuthRequest) {
+  @Get("profile")
+  @ApiOperation({ summary: "Consultar perfil" })
+  @ApiResponse({ status: 200, description: "Perfil do usuário autenticado." })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  async get(@Req() req: AuthRequest) {
     const profile = await this.db.profile.findUnique({
       where: { id: req.user.id },
     });
     if (!profile) throw new NotFoundException();
     return profile;
   }
-  @Patch("profile") update(
-    @Req() req: AuthRequest,
-    @Body() body: ProfilePatch,
-  ) {
+  @Patch("profile")
+  @ApiOperation({ summary: "Atualizar perfil" })
+  @ApiResponse({ status: 200, description: "Perfil atualizado." })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  update(@Req() req: AuthRequest, @Body() body: ProfilePatch) {
     const { birthDate, ...rest } = body;
     return this.db.profile.update({
       where: { id: req.user.id },
@@ -71,7 +124,18 @@ export class ProfileController {
       },
     });
   }
-  @Get("snapshot") async snapshot(@Req() req: AuthRequest) {
+  @Get("snapshot")
+  @ApiOperation({ summary: "Consultar snapshot dos dados do usuário" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Dados do usuário no formato de compatibilidade da aplicação web.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  async snapshot(@Req() req: AuthRequest) {
     const [
       profile,
       plans,

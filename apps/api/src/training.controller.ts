@@ -29,41 +29,97 @@ import {
   ValidateNested,
 } from "class-validator";
 import { Type } from "class-transformer";
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 import { PrismaService } from "./prisma.service";
 import { AuthRequest, JwtAuthGuard } from "./security";
 
 class ExerciseDto {
-  @IsOptional() @IsString() @MaxLength(120) name?: string;
-  @IsOptional() @IsString() description?: string;
-  @IsOptional() @IsUUID() primaryMuscleGroupId?: string;
+  @ApiPropertyOptional({ maxLength: 120, example: "Supino com pausa" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+  @ApiPropertyOptional({ example: "Pausa de dois segundos" })
+  @IsOptional()
+  @IsString()
+  description?: string;
+  @ApiPropertyOptional({ format: "uuid" })
+  @IsOptional()
+  @IsUUID()
+  primaryMuscleGroupId?: string;
+  @ApiPropertyOptional({ type: [String], items: { format: "uuid" } })
   @IsOptional()
   @IsArray()
   @IsUUID("4", { each: true })
   secondaryMuscleGroupIds?: string[];
-  @IsOptional() @IsString() equipment?: string;
-  @IsOptional() @IsString() exerciseType?: string;
-  @IsOptional() @IsIn(["load", "bodyweight", "duration"]) recordingType?:
-    | "load"
-    | "bodyweight"
-    | "duration";
+  @ApiPropertyOptional({ example: "Barra" })
+  @IsOptional()
+  @IsString()
+  equipment?: string;
+  @ApiPropertyOptional({ example: "Composto" })
+  @IsOptional()
+  @IsString()
+  exerciseType?: string;
+  @ApiPropertyOptional({ enum: ["load", "bodyweight", "duration"] })
+  @IsOptional()
+  @IsIn(["load", "bodyweight", "duration"])
+  recordingType?: "load" | "bodyweight" | "duration";
 }
 class PlanExerciseDto {
-  @IsUUID() exerciseId!: string;
-  @IsInt() @Min(1) @Max(20) plannedSets!: number;
-  @IsInt() @Min(1) @Max(100) plannedReps!: number;
-  @IsOptional() @IsNumber() @Min(0) plannedWeight?: number;
-  @IsInt() @Min(0) @Max(600) restSeconds!: number;
+  @ApiProperty({ format: "uuid" })
+  @IsUUID()
+  exerciseId!: string;
+  @ApiProperty({ minimum: 1, maximum: 20 })
+  @IsInt()
+  @Min(1)
+  @Max(20)
+  plannedSets!: number;
+  @ApiProperty({ minimum: 1, maximum: 100 })
+  @IsInt()
+  @Min(1)
+  @Max(100)
+  plannedReps!: number;
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  plannedWeight?: number;
+  @ApiProperty({ minimum: 0, maximum: 600 })
+  @IsInt()
+  @Min(0)
+  @Max(600)
+  restSeconds!: number;
 }
 class PlanDto {
-  @IsString() @MaxLength(120) name!: string;
-  @IsOptional() @IsString() description?: string;
+  @ApiProperty({ maxLength: 120, example: "Treino A — Peito e tríceps" })
+  @IsString()
+  @MaxLength(120)
+  name!: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  description?: string;
+  @ApiPropertyOptional({ type: [Number], items: { minimum: 0, maximum: 6 } })
   @IsOptional()
   @IsArray()
   @IsInt({ each: true })
   @Min(0, { each: true })
   @Max(6, { each: true })
   days?: number[];
-  @IsOptional() @IsString() notes?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
+  @ApiProperty({ type: [PlanExerciseDto] })
   @IsArray()
   @ValidateNested({ each: true })
   @Type(() => PlanExerciseDto)
@@ -72,18 +128,69 @@ class PlanDto {
 
 @Controller("muscle-groups")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Exercícios")
+@ApiBearerAuth()
 export class MuscleGroupsController {
   constructor(private readonly db: PrismaService) {}
-  @Get() list() {
+  @Get()
+  @ApiOperation({ summary: "Listar grupos musculares" })
+  @ApiResponse({
+    status: 200,
+    description: "Grupos musculares ordenados por nome.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  list() {
     return this.db.muscleGroup.findMany({ orderBy: { name: "asc" } });
   }
 }
 
 @Controller("exercises")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Exercícios")
+@ApiBearerAuth()
 export class ExercisesController {
   constructor(private readonly db: PrismaService) {}
-  @Get() list(
+  @Get()
+  @ApiOperation({ summary: "Listar exercícios públicos e personalizados" })
+  @ApiQuery({
+    name: "search",
+    required: false,
+    description: "Busca por nome (parcial e sem diferenciar maiúsculas).",
+  })
+  @ApiQuery({ name: "muscleGroupId", required: false, format: "uuid" })
+  @ApiQuery({
+    name: "recordingType",
+    required: false,
+    enum: ["load", "bodyweight", "duration"],
+  })
+  @ApiQuery({
+    name: "scope",
+    required: false,
+    enum: ["all", "public", "custom"],
+    description: "Padrão: all.",
+  })
+  @ApiQuery({
+    name: "archived",
+    required: false,
+    type: Boolean,
+    description: "Padrão: false.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Até 200 exercícios com seus grupos musculares relacionados.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Filtro scope ou recordingType inválido.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  list(
     @Req() req: AuthRequest,
     @Query("search") search?: string,
     @Query("muscleGroupId") muscleGroupId?: string,
@@ -136,10 +243,18 @@ export class ExercisesController {
       take: 200,
     });
   }
-  @Get(":id") async get(
-    @Req() req: AuthRequest,
-    @Param("id", ParseUUIDPipe) id: string,
-  ) {
+  @Get(":id")
+  @ApiOperation({ summary: "Consultar exercício por ID" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({
+    status: 200,
+    description: "Exercício com seus grupos musculares.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício não encontrado ou indisponível.",
+  })
+  async get(@Req() req: AuthRequest, @Param("id", ParseUUIDPipe) id: string) {
     const row = await this.db.exercise.findFirst({
       where: { id, OR: [{ userId: null }, { userId: req.user.id }] },
       include: { muscles: true },
@@ -147,7 +262,17 @@ export class ExercisesController {
     if (!row) throw new NotFoundException();
     return row;
   }
-  @Post() create(@Req() req: AuthRequest, @Body() dto: ExerciseDto) {
+  @Post()
+  @ApiOperation({ summary: "Criar exercício personalizado" })
+  @ApiResponse({
+    status: 201,
+    description: "Exercício criado com grupos musculares relacionados.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Nome/tipo ausente ou grupo muscular inválido.",
+  })
+  create(@Req() req: AuthRequest, @Body() dto: ExerciseDto) {
     if (!dto.name || !dto.recordingType)
       throw new BadRequestException({
         code: "INVALID_EXERCISE",
@@ -155,7 +280,15 @@ export class ExercisesController {
       });
     return this.save(req.user.id, dto);
   }
-  @Patch(":id") async update(
+  @Patch(":id")
+  @ApiOperation({ summary: "Atualizar exercício personalizado" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Exercício atualizado." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício personalizado não encontrado.",
+  })
+  async update(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: ExerciseDto,
@@ -168,7 +301,15 @@ export class ExercisesController {
       throw new NotFoundException();
     return this.save(req.user.id, dto, id);
   }
-  @Delete(":id") async archive(
+  @Delete(":id")
+  @ApiOperation({ summary: "Arquivar exercício personalizado" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Retorna { archived: true }." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício personalizado não encontrado.",
+  })
+  async archive(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -179,7 +320,15 @@ export class ExercisesController {
     if (!changed.count) throw new NotFoundException();
     return { archived: true };
   }
-  @Post(":id/restore") async restore(
+  @Post(":id/restore")
+  @ApiOperation({ summary: "Restaurar exercício arquivado" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 201, description: "Retorna { archived: false }." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício personalizado não encontrado.",
+  })
+  async restore(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -251,9 +400,34 @@ export class ExercisesController {
 
 @Controller("workout-plans")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Fichas de treino")
+@ApiBearerAuth()
 export class WorkoutPlansController {
   constructor(private readonly db: PrismaService) {}
-  @Get() async list(
+  @Get()
+  @ApiOperation({ summary: "Listar fichas de treino" })
+  @ApiQuery({
+    name: "archived",
+    required: false,
+    type: Boolean,
+    description: "Padrão: false.",
+  })
+  @ApiQuery({ name: "cursor", required: false, format: "uuid" })
+  @ApiQuery({
+    name: "limit",
+    required: false,
+    type: Number,
+    minimum: 1,
+    maximum: 100,
+    description: "Padrão: 30; limitado entre 1 e 100.",
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Página com items e nextCursor (null quando não há próxima página).",
+  })
+  @ApiResponse({ status: 400, description: "Cursor inválido." })
+  async list(
     @Req() req: AuthRequest,
     @Query("archived", new ParseBoolPipe({ optional: true })) archived = false,
     @Query("cursor") cursor?: string,
@@ -281,10 +455,12 @@ export class WorkoutPlansController {
     const items = hasMore ? rows.slice(0, take) : rows;
     return { items, nextCursor: hasMore ? items.at(-1)?.id : null };
   }
-  @Get(":id") async get(
-    @Req() req: AuthRequest,
-    @Param("id", ParseUUIDPipe) id: string,
-  ) {
+  @Get(":id")
+  @ApiOperation({ summary: "Consultar ficha por ID" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Ficha com exercícios ordenados." })
+  @ApiResponse({ status: 404, description: "Ficha não encontrada." })
+  async get(@Req() req: AuthRequest, @Param("id", ParseUUIDPipe) id: string) {
     const row = await this.db.workoutPlan.findFirst({
       where: { id, userId: req.user.id },
       include: { exercises: { orderBy: { position: "asc" } } },
@@ -292,10 +468,29 @@ export class WorkoutPlansController {
     if (!row) throw new NotFoundException();
     return row;
   }
-  @Post() create(@Req() req: AuthRequest, @Body() dto: PlanDto) {
+  @Post()
+  @ApiOperation({ summary: "Criar ficha de treino" })
+  @ApiResponse({
+    status: 201,
+    description: "Ficha e exercícios criados em transação.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Ficha sem exercícios ou com exercício indisponível.",
+  })
+  create(@Req() req: AuthRequest, @Body() dto: PlanDto) {
     return this.save(req.user.id, dto);
   }
-  @Put(":id") async update(
+  @Put(":id")
+  @ApiOperation({ summary: "Substituir configuração da ficha" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Ficha atualizada em transação." })
+  @ApiResponse({
+    status: 400,
+    description: "Ficha sem exercícios ou com exercício indisponível.",
+  })
+  @ApiResponse({ status: 404, description: "Ficha não encontrada." })
+  async update(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: PlanDto,
@@ -308,7 +503,15 @@ export class WorkoutPlansController {
       throw new NotFoundException();
     return this.save(req.user.id, dto, id);
   }
-  @Post(":id/duplicate") async duplicate(
+  @Post(":id/duplicate")
+  @ApiOperation({ summary: "Duplicar ficha de treino" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({
+    status: 201,
+    description: "Cópia da ficha criada, incluindo os exercícios.",
+  })
+  @ApiResponse({ status: 404, description: "Ficha não encontrada." })
+  async duplicate(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -346,7 +549,12 @@ export class WorkoutPlansController {
       });
     });
   }
-  @Delete(":id") async archive(
+  @Delete(":id")
+  @ApiOperation({ summary: "Arquivar ficha de treino" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Retorna { archived: true }." })
+  @ApiResponse({ status: 404, description: "Ficha não encontrada." })
+  async archive(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -357,7 +565,12 @@ export class WorkoutPlansController {
     if (!r.count) throw new NotFoundException();
     return { archived: true };
   }
-  @Post(":id/restore") async restore(
+  @Post(":id/restore")
+  @ApiOperation({ summary: "Restaurar ficha arquivada" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 201, description: "Retorna { archived: false }." })
+  @ApiResponse({ status: 404, description: "Ficha não encontrada." })
+  async restore(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
