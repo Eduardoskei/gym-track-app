@@ -11,6 +11,14 @@ import {
 } from "@nestjs/common";
 import { PrismaService } from "./prisma.service";
 import { AuthRequest, JwtAuthGuard } from "./security";
+import {
+  ApiBearerAuth,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 
 function zonedMidnightUtc(date: string, timeZone: string) {
   const [year, month, day] = date.split("-").map(Number);
@@ -42,9 +50,32 @@ function zonedMidnightUtc(date: string, timeZone: string) {
 
 @Controller("analytics")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Analytics")
+@ApiBearerAuth()
 export class AnalyticsController {
   constructor(private readonly db: PrismaService) {}
-  @Get("dashboard") async dashboard(
+  @Get("dashboard")
+  @ApiOperation({ summary: "Consultar KPIs do dashboard" })
+  @ApiQuery({
+    name: "at",
+    required: false,
+    format: "date",
+    example: "2026-12-02",
+    description: "Data de referência no fuso selecionado; padrão: data atual.",
+  })
+  @ApiQuery({
+    name: "timeZone",
+    required: false,
+    example: "America/Fortaleza",
+    description: "Fuso IANA; padrão: UTC.",
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      "KPIs da semana atual e comparação com o período equivalente anterior, peso/IMC, meta e intervalo.",
+  })
+  @ApiResponse({ status: 400, description: "Data ou fuso horário inválido." })
+  async dashboard(
     @Req() req: AuthRequest,
     @Query("at") at?: string,
     @Query("timeZone") timeZone = "UTC",
@@ -173,7 +204,14 @@ export class AnalyticsController {
       },
     };
   }
-  @Get("records") async records(@Req() req: AuthRequest) {
+  @Get("records")
+  @ApiOperation({ summary: "Listar recordes pessoais" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Recordes identificados em sessões concluídas, incluindo carga, repetições, volume e estimativa de 1RM.",
+  })
+  async records(@Req() req: AuthRequest) {
     const sessions = await this.db.workoutSession.findMany({
       where: { userId: req.user.id, status: "completed" },
       include: { exercises: { include: { sets: true } } },
@@ -252,7 +290,13 @@ export class AnalyticsController {
       }
     return results;
   }
-  @Get("insights") async insights(@Req() req: AuthRequest) {
+  @Get("insights")
+  @ApiOperation({ summary: "Listar insights automáticos" })
+  @ApiResponse({
+    status: 200,
+    description: "Até dez mensagens derivadas dos recordes pessoais.",
+  })
+  async insights(@Req() req: AuthRequest) {
     const records = await this.records(req);
     return records.slice(-10).map((r: any) => ({
       type: "record",
@@ -260,10 +304,20 @@ export class AnalyticsController {
       sessionId: r.sessionId,
     }));
   }
-  @Get("exercises/:id/last-performance") async last(
-    @Req() req: AuthRequest,
-    @Param("id", ParseUUIDPipe) id: string,
-  ) {
+  @Get("exercises/:id/last-performance")
+  @ApiOperation({
+    summary: "Consultar última execução concluída de um exercício",
+  })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({
+    status: 200,
+    description: "Exercício na sessão mais recente, incluindo séries e sessão.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Não há execução concluída para esse exercício.",
+  })
+  async last(@Req() req: AuthRequest, @Param("id", ParseUUIDPipe) id: string) {
     const item = await this.db.workoutSessionExercise.findFirst({
       where: {
         exerciseId: id,
@@ -276,7 +330,64 @@ export class AnalyticsController {
     if (!item) throw new NotFoundException();
     return item;
   }
-  @Get("evolution") async evolution(
+  @Get("evolution")
+  @ApiOperation({ summary: "Consultar série temporal de uma métrica" })
+  @ApiQuery({
+    name: "metric",
+    required: true,
+    enum: [
+      "volume",
+      "load",
+      "estimated1rm",
+      "weight",
+      "bmi",
+      "bodyMeasurement",
+      "frequency",
+      "duration",
+      "muscleVolume",
+    ],
+  })
+  @ApiQuery({
+    name: "from",
+    required: true,
+    format: "date",
+    example: "2026-09-01",
+  })
+  @ApiQuery({
+    name: "to",
+    required: true,
+    format: "date",
+    example: "2026-12-02",
+  })
+  @ApiQuery({ name: "exerciseId", required: false, format: "uuid" })
+  @ApiQuery({ name: "muscleGroupId", required: false, format: "uuid" })
+  @ApiQuery({ name: "planId", required: false, format: "uuid" })
+  @ApiQuery({
+    name: "measurement",
+    required: false,
+    enum: [
+      "weightKg",
+      "bodyFatPercent",
+      "waistCm",
+      "abdomenCm",
+      "chestCm",
+      "leftArmCm",
+      "rightArmCm",
+      "leftThighCm",
+      "rightThighCm",
+      "calfCm",
+    ],
+  })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Métrica selecionada, pontos do período e resumo quando aplicável.",
+  })
+  @ApiResponse({
+    status: 400,
+    description: "Métrica, medida ou intervalo inválido.",
+  })
+  async evolution(
     @Req() req: AuthRequest,
     @Query("metric") metric: string,
     @Query("from") from: string,

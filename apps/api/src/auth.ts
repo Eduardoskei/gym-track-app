@@ -12,6 +12,15 @@ import {
   ConflictException,
 } from "@nestjs/common";
 import { JwtService } from "@nestjs/jwt";
+import {
+  ApiBody,
+  ApiCookieAuth,
+  ApiExcludeEndpoint,
+  ApiOperation,
+  ApiProperty,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 import { IsEmail, IsString, MinLength } from "class-validator";
 import { createHash, randomBytes } from "node:crypto";
 import * as bcrypt from "bcrypt";
@@ -20,11 +29,19 @@ import { PrismaService } from "./prisma.service";
 import { AuthRequest, JwtAuthGuard } from "./security";
 
 class LoginDto {
-  @IsEmail() email!: string;
-  @IsString() @MinLength(8) password!: string;
+  @ApiProperty({ example: "edu@example.com", format: "email" })
+  @IsEmail()
+  email!: string;
+  @ApiProperty({ minLength: 8, example: "senha-segura" })
+  @IsString()
+  @MinLength(8)
+  password!: string;
 }
 class RegisterDto extends LoginDto {
-  @IsString() @MinLength(1) displayName!: string;
+  @ApiProperty({ minLength: 1, example: "Edu" })
+  @IsString()
+  @MinLength(1)
+  displayName!: string;
 }
 const digest = (token: string) =>
   createHash("sha256").update(token).digest("hex");
@@ -133,12 +150,21 @@ export class AuthService {
   }
 }
 @Controller("auth")
+@ApiTags("Autenticação")
 export class AuthController {
   constructor(
     private readonly auth: AuthService,
     private readonly db: PrismaService,
   ) {}
-  @Post("register") async register(
+  @Post("register")
+  @ApiOperation({ summary: "Criar conta" })
+  @ApiBody({ type: RegisterDto })
+  @ApiResponse({
+    status: 201,
+    description: "Conta criada; refresh token definido em cookie HttpOnly.",
+  })
+  @ApiResponse({ status: 409, description: "E-mail já cadastrado." })
+  async register(
     @Body() dto: RegisterDto,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -146,7 +172,17 @@ export class AuthController {
     res.cookie("refreshToken", out.refreshToken, cookieOptions());
     return { accessToken: out.accessToken, user: out.user };
   }
-  @Post("login") @HttpCode(200) async login(
+  @Post("login")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Entrar com e-mail e senha" })
+  @ApiBody({ type: LoginDto })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Access token e usuário; refresh token definido em cookie HttpOnly.",
+  })
+  @ApiResponse({ status: 401, description: "Credenciais inválidas." })
+  async login(
     @Body() dto: LoginDto,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -154,7 +190,19 @@ export class AuthController {
     res.cookie("refreshToken", out.refreshToken, cookieOptions());
     return { accessToken: out.accessToken, user: out.user };
   }
-  @Post("refresh") @HttpCode(200) async refresh(
+  @Post("refresh")
+  @HttpCode(200)
+  @ApiOperation({ summary: "Renovar access token usando refresh token" })
+  @ApiCookieAuth("refreshToken")
+  @ApiResponse({
+    status: 200,
+    description: "Novo access token; cookie refreshToken rotacionado.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Cookie ausente, expirado ou revogado.",
+  })
+  async refresh(
     @Req() req: Request,
     @Res({ passthrough: true }) res: Response,
   ) {
@@ -162,10 +210,15 @@ export class AuthController {
     res.cookie("refreshToken", out.refreshToken, cookieOptions());
     return { accessToken: out.accessToken };
   }
-  @Post("logout") @HttpCode(204) async logout(
-    @Req() req: Request,
-    @Res({ passthrough: true }) res: Response,
-  ) {
+  @Post("logout")
+  @HttpCode(204)
+  @ApiOperation({ summary: "Encerrar sessão e revogar refresh token" })
+  @ApiCookieAuth("refreshToken")
+  @ApiResponse({
+    status: 204,
+    description: "Refresh token revogado e cookie removido.",
+  })
+  async logout(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const token = (req as any).cookies?.refreshToken;
     if (token)
       await this.db.refreshToken.updateMany({
@@ -174,31 +227,59 @@ export class AuthController {
       });
     res.clearCookie("refreshToken", { path: "/auth" });
   }
-  @Get("me") @UseGuards(JwtAuthGuard) async me(@Req() req: AuthRequest) {
+  @Get("me")
+  @UseGuards(JwtAuthGuard)
+  @ApiOperation({ summary: "Consultar usuário autenticado" })
+  @ApiResponse({
+    status: 200,
+    description: "Usuário, perfil e data de criação.",
+  })
+  @ApiResponse({
+    status: 401,
+    description: "Access token ausente ou inválido.",
+  })
+  async me(@Req() req: AuthRequest) {
     return this.db.user.findUnique({
       where: { id: req.user.id },
       select: { id: true, email: true, createdAt: true, profile: true },
     });
   }
-  @Post("forgot-password") @HttpCode(202) forgot() {
+  @Post("forgot-password")
+  @HttpCode(202)
+  @ApiOperation({ summary: "Solicitar recuperação de senha" })
+  @ApiResponse({
+    status: 202,
+    description:
+      "Resposta genérica; o envio de e-mail ainda não está integrado.",
+  })
+  forgot() {
     return {
       message:
         "Se o e-mail estiver cadastrado, enviaremos instruções de recuperação.",
     };
   }
-  @Post("reset-password") @HttpCode(501) reset() {
+  @ApiExcludeEndpoint()
+  @Post("reset-password")
+  @HttpCode(501)
+  reset() {
     return {
       code: "EMAIL_DELIVERY_NOT_CONFIGURED",
       message: "Recuperação de senha requer configuração de envio de e-mail.",
     };
   }
-  @Post("verify-email") @HttpCode(501) verify() {
+  @ApiExcludeEndpoint()
+  @Post("verify-email")
+  @HttpCode(501)
+  verify() {
     return {
       code: "EMAIL_VERIFICATION_DEFERRED",
       message: "Confirmação de e-mail está adiada.",
     };
   }
-  @Post("resend-verification") @HttpCode(501) resend() {
+  @ApiExcludeEndpoint()
+  @Post("resend-verification")
+  @HttpCode(501)
+  resend() {
     return {
       code: "EMAIL_VERIFICATION_DEFERRED",
       message: "Confirmação de e-mail está adiada.",

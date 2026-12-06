@@ -31,34 +31,117 @@ import {
 import { PrismaService } from "./prisma.service";
 import { AuthRequest, JwtAuthGuard } from "./security";
 import type { Response } from "express";
+import {
+  ApiBearerAuth,
+  ApiHeader,
+  ApiOperation,
+  ApiParam,
+  ApiProperty,
+  ApiPropertyOptional,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from "@nestjs/swagger";
 
 class StartSessionDto {
-  @IsOptional() @IsUUID() planId?: string | null;
-  @IsOptional() @IsString() @MaxLength(120) name?: string;
+  @ApiPropertyOptional({ format: "uuid", nullable: true })
+  @IsOptional()
+  @IsUUID()
+  planId?: string | null;
+  @ApiPropertyOptional({ maxLength: 120, example: "Treino livre" })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
 }
 class SessionPatchDto {
-  @IsOptional() @IsString() @MaxLength(120) name?: string;
-  @IsOptional() @IsString() notes?: string;
+  @ApiPropertyOptional({ maxLength: 120 })
+  @IsOptional()
+  @IsString()
+  @MaxLength(120)
+  name?: string;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
 }
 class SetDto {
-  @IsOptional() @IsUUID() clientId?: string;
-  @IsOptional() @IsInt() @Min(0) position?: number;
-  @IsOptional() @IsNumber() @Min(0) @Max(1500) weightKg?: number;
-  @IsOptional() @IsInt() @Min(0) @Max(1000) reps?: number;
-  @IsOptional() @IsInt() @Min(0) durationSeconds?: number;
-  @IsOptional() @IsBoolean() warmup?: boolean;
-  @IsOptional() @IsBoolean() completed?: boolean;
-  @IsOptional() @IsInt() @Min(0) @Max(10) rir?: number | null;
-  @IsOptional() @IsString() notes?: string;
+  @ApiPropertyOptional({
+    format: "uuid",
+    description: "ID do cliente usado para idempotência.",
+  })
+  @IsOptional()
+  @IsUUID()
+  clientId?: string;
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 1500 })
+  @IsOptional()
+  @IsNumber()
+  @Min(0)
+  @Max(1500)
+  weightKg?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 1000 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(1000)
+  reps?: number;
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  durationSeconds?: number;
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  warmup?: boolean;
+  @ApiPropertyOptional({ default: false })
+  @IsOptional()
+  @IsBoolean()
+  completed?: boolean;
+  @ApiPropertyOptional({ minimum: 0, maximum: 10, nullable: true })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(10)
+  rir?: number | null;
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsString()
+  notes?: string;
 }
 class AddSessionExerciseDto {
-  @IsUUID() exerciseId!: string;
-  @IsOptional() @IsInt() @Min(0) position?: number;
-  @IsOptional() @IsInt() @Min(0) @Max(600) restSeconds?: number;
+  @ApiProperty({ format: "uuid" })
+  @IsUUID()
+  exerciseId!: string;
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 600, default: 60 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(600)
+  restSeconds?: number;
 }
 class SessionExercisePatchDto {
-  @IsOptional() @IsInt() @Min(0) position?: number;
-  @IsOptional() @IsInt() @Min(0) @Max(600) restSeconds?: number;
+  @ApiPropertyOptional({ minimum: 0 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  position?: number;
+  @ApiPropertyOptional({ minimum: 0, maximum: 600 })
+  @IsOptional()
+  @IsInt()
+  @Min(0)
+  @Max(600)
+  restSeconds?: number;
 }
 function includeCurrentElapsed<
   T extends { status: string; elapsedSeconds: number; resumedAt: Date | null },
@@ -77,9 +160,40 @@ function includeCurrentElapsed<
 
 @Controller("workout-sessions")
 @UseGuards(JwtAuthGuard)
+@ApiTags("Sessões de treino")
+@ApiBearerAuth()
 export class SessionsController {
   constructor(private readonly db: PrismaService) {}
-  @Get() async list(
+  @Get()
+  @ApiOperation({ summary: "Listar histórico de sessões" })
+  @ApiQuery({
+    name: "status",
+    required: false,
+    enum: ["active", "paused", "completed", "cancelled"],
+  })
+  @ApiQuery({
+    name: "search",
+    required: false,
+    description: "Busca no nome da sessão e dos exercícios.",
+  })
+  @ApiQuery({ name: "planId", required: false, format: "uuid" })
+  @ApiQuery({ name: "from", required: false, format: "date-time" })
+  @ApiQuery({ name: "to", required: false, format: "date-time" })
+  @ApiQuery({ name: "cursor", required: false, format: "uuid" })
+  @ApiQuery({
+    name: "limit",
+    required: false,
+    type: Number,
+    minimum: 1,
+    maximum: 100,
+    description: "Padrão: 30; limitado entre 1 e 100.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Página de sessões com exercícios, séries e nextCursor.",
+  })
+  @ApiResponse({ status: 400, description: "Status, data ou cursor inválido." })
+  async list(
     @Req() req: AuthRequest,
     @Query("status") status?: string,
     @Query("search") search?: string,
@@ -162,7 +276,14 @@ export class SessionsController {
     const items = hasMore ? rows.slice(0, take) : rows;
     return { items, nextCursor: hasMore ? items.at(-1)?.id : null };
   }
-  @Get("active") async active(@Req() req: AuthRequest) {
+  @Get("active")
+  @ApiOperation({ summary: "Consultar sessão ativa ou pausada" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Sessão completa com duração atualizada, ou null se não houver sessão aberta.",
+  })
+  async active(@Req() req: AuthRequest) {
     const session = await this.db.workoutSession.findFirst({
       where: { userId: req.user.id, status: { in: ["active", "paused"] } },
       include: {
@@ -171,7 +292,22 @@ export class SessionsController {
     });
     return includeCurrentElapsed(session);
   }
-  @Post() async start(@Req() req: AuthRequest, @Body() dto: StartSessionDto) {
+  @Post()
+  @ApiOperation({ summary: "Iniciar sessão livre ou baseada em ficha" })
+  @ApiResponse({
+    status: 201,
+    description:
+      "Sessão criada com snapshot dos exercícios da ficha, quando informada.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Ficha não encontrada ou não disponível.",
+  })
+  @ApiResponse({
+    status: 409,
+    description: "Já existe uma sessão ativa ou pausada.",
+  })
+  async start(@Req() req: AuthRequest, @Body() dto: StartSessionDto) {
     if (
       await this.db.workoutSession.findFirst({
         where: { userId: req.user.id, status: { in: ["active", "paused"] } },
@@ -245,10 +381,16 @@ export class SessionsController {
       });
     });
   }
-  @Get(":id") async get(
-    @Req() req: AuthRequest,
-    @Param("id", ParseUUIDPipe) id: string,
-  ) {
+  @Get(":id")
+  @ApiOperation({ summary: "Consultar sessão e detalhes das séries" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Sessão com exercícios, séries e duração atualizada quando ativa.",
+  })
+  @ApiResponse({ status: 404, description: "Sessão não encontrada." })
+  async get(@Req() req: AuthRequest, @Param("id", ParseUUIDPipe) id: string) {
     const s = await this.db.workoutSession.findFirst({
       where: { id, userId: req.user.id },
       include: {
@@ -258,7 +400,12 @@ export class SessionsController {
     if (!s) throw new NotFoundException();
     return includeCurrentElapsed(s);
   }
-  @Patch(":id") async update(
+  @Patch(":id")
+  @ApiOperation({ summary: "Editar nome e observações da sessão" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Sessão atualizada." })
+  @ApiResponse({ status: 404, description: "Sessão não encontrada." })
+  async update(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
     @Body() dto: SessionPatchDto,
@@ -270,7 +417,12 @@ export class SessionsController {
     if (!r.count) throw new NotFoundException();
     return this.db.workoutSession.findUnique({ where: { id } });
   }
-  @Delete(":id") async delete(
+  @Delete(":id")
+  @ApiOperation({ summary: "Excluir sessão definitivamente" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Retorna { deleted: true }." })
+  @ApiResponse({ status: 404, description: "Sessão não encontrada." })
+  async delete(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -280,7 +432,16 @@ export class SessionsController {
     if (!r.count) throw new NotFoundException();
     return { deleted: true };
   }
-  @Get(":id/summary") async summary(
+  @Get(":id/summary")
+  @ApiOperation({ summary: "Consultar resumo pós-treino" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Resumo com duração, exercícios, séries, repetições, volume e comparação com sessão anterior da mesma ficha.",
+  })
+  @ApiResponse({ status: 404, description: "Sessão não encontrada." })
+  async summary(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
   ) {
@@ -352,7 +513,26 @@ export class SessionsController {
         : null,
     };
   }
-  @Get("calendar") async calendar(
+  @Get("calendar")
+  @ApiOperation({ summary: "Consultar frequência diária no calendário" })
+  @ApiQuery({
+    name: "month",
+    required: true,
+    example: "2026-12",
+    description: "Mês no formato YYYY-MM.",
+  })
+  @ApiQuery({
+    name: "timeZone",
+    required: false,
+    example: "America/Fortaleza",
+    description: "Fuso IANA; padrão: UTC.",
+  })
+  @ApiResponse({
+    status: 200,
+    description: "Lista de datas e contagens de sessões concluídas.",
+  })
+  @ApiResponse({ status: 400, description: "Mês ou fuso horário inválido." })
+  async calendar(
     @Req() req: AuthRequest,
     @Query("month") month: string,
     @Query("timeZone") timeZone = "UTC",
@@ -394,7 +574,18 @@ export class SessionsController {
     }
     return [...counts].map(([date, count]) => ({ date, count }));
   }
-  @Get("export.csv") async exportCsv(
+  @Get("export.csv")
+  @ApiOperation({ summary: "Exportar sessões como CSV" })
+  @ApiQuery({ name: "from", required: false, format: "date" })
+  @ApiQuery({ name: "to", required: false, format: "date" })
+  @ApiQuery({ name: "planId", required: false, format: "uuid" })
+  @ApiResponse({
+    status: 200,
+    description:
+      "Arquivo CSV UTF-8 com BOM, separado por ponto e vírgula; máximo de 10.000 sessões.",
+    content: { "text/csv": { schema: { type: "string", format: "binary" } } },
+  })
+  async exportCsv(
     @Req() req: AuthRequest,
     @Res() res: Response,
     @Query("from") from?: string,
@@ -464,7 +655,20 @@ export class SessionsController {
       "\uFEFF" + rows.map((row) => row.map(q).join(";")).join("\r\n"),
     );
   }
-  @Post(":id/:transition") async transition(
+  @Post(":id/:transition")
+  @ApiOperation({ summary: "Alterar estado da sessão" })
+  @ApiParam({ name: "id", format: "uuid" })
+  @ApiParam({
+    name: "transition",
+    enum: ["pause", "resume", "complete", "cancel"],
+  })
+  @ApiResponse({ status: 201, description: "Sessão com estado atualizado." })
+  @ApiResponse({ status: 404, description: "Sessão não encontrada." })
+  @ApiResponse({
+    status: 409,
+    description: "Transição incompatível com o estado atual.",
+  })
+  async transition(
     @Req() req: AuthRequest,
     @Param("id", ParseUUIDPipe) id: string,
     @Param("transition") transition: string,
@@ -520,7 +724,33 @@ export class SessionsController {
       });
     return this.db.workoutSession.update({ where: { id }, data });
   }
-  @Post(":sessionId/exercises/:exerciseId/sets") async createSet(
+  @Post(":sessionId/exercises/:exerciseId/sets")
+  @ApiOperation({ summary: "Adicionar série à sessão" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({
+    name: "exerciseId",
+    format: "uuid",
+    description: "ID do exercício dentro da sessão.",
+  })
+  @ApiHeader({
+    name: "Idempotency-Key",
+    required: false,
+    description: "UUID opcional para criação idempotente da série.",
+  })
+  @ApiResponse({
+    status: 201,
+    description: "Série criada ou atualizada pela chave de idempotência.",
+  })
+  @ApiResponse({ status: 400, description: "Idempotency-Key inválida." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício da sessão não encontrado ou sessão encerrada.",
+  })
+  @ApiResponse({
+    status: 409,
+    description: "Chave de idempotência usada para outra série.",
+  })
+  async createSet(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
@@ -571,7 +801,17 @@ export class SessionsController {
     }
     return this.db.exerciseSet.create({ data });
   }
-  @Put(":sessionId/exercises/:exerciseId/sets/:setId") async saveSetRoute(
+  @Put(":sessionId/exercises/:exerciseId/sets/:setId")
+  @ApiOperation({ summary: "Salvar série (autosave)" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({ name: "exerciseId", format: "uuid" })
+  @ApiParam({ name: "setId", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Série atualizada." })
+  @ApiResponse({
+    status: 404,
+    description: "Série não encontrada ou sessão encerrada.",
+  })
+  async saveSetRoute(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
@@ -580,7 +820,17 @@ export class SessionsController {
   ) {
     return this.saveSet(req, sessionId, exerciseId, setId, dto);
   }
-  @Delete(":sessionId/exercises/:exerciseId/sets/:setId") async deleteSet(
+  @Delete(":sessionId/exercises/:exerciseId/sets/:setId")
+  @ApiOperation({ summary: "Remover série" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({ name: "exerciseId", format: "uuid" })
+  @ApiParam({ name: "setId", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Retorna { deleted: true }." })
+  @ApiResponse({
+    status: 404,
+    description: "Série não encontrada ou sessão encerrada.",
+  })
+  async deleteSet(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
@@ -600,7 +850,17 @@ export class SessionsController {
     if (!r.count) throw new NotFoundException();
     return { deleted: true };
   }
-  @Patch(":sessionId/exercises/:exerciseId/sets/:setId") async patchSet(
+  @Patch(":sessionId/exercises/:exerciseId/sets/:setId")
+  @ApiOperation({ summary: "Atualizar parcialmente uma série" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({ name: "exerciseId", format: "uuid" })
+  @ApiParam({ name: "setId", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Série atualizada." })
+  @ApiResponse({
+    status: 404,
+    description: "Série não encontrada ou sessão encerrada.",
+  })
+  async patchSet(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
@@ -609,7 +869,18 @@ export class SessionsController {
   ) {
     return this.saveSet(req, sessionId, exerciseId, setId, dto);
   }
-  @Post(":sessionId/exercises") async addExercise(
+  @Post(":sessionId/exercises")
+  @ApiOperation({ summary: "Adicionar exercício à sessão" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiResponse({
+    status: 201,
+    description: "Exercício copiado para a sessão com três séries vazias.",
+  })
+  @ApiResponse({
+    status: 404,
+    description: "Sessão ou exercício não encontrado.",
+  })
+  async addExercise(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Body() dto: AddSessionExerciseDto,
@@ -657,7 +928,16 @@ export class SessionsController {
       });
     });
   }
-  @Patch(":sessionId/exercises/:exerciseId") async updateExercise(
+  @Patch(":sessionId/exercises/:exerciseId")
+  @ApiOperation({ summary: "Atualizar posição ou descanso do exercício" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({ name: "exerciseId", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Exercício da sessão atualizado." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício não encontrado ou sessão encerrada.",
+  })
+  async updateExercise(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
@@ -677,7 +957,16 @@ export class SessionsController {
       where: { id: exerciseId },
     });
   }
-  @Delete(":sessionId/exercises/:exerciseId") async removeExercise(
+  @Delete(":sessionId/exercises/:exerciseId")
+  @ApiOperation({ summary: "Remover exercício e suas séries da sessão" })
+  @ApiParam({ name: "sessionId", format: "uuid" })
+  @ApiParam({ name: "exerciseId", format: "uuid" })
+  @ApiResponse({ status: 200, description: "Retorna { deleted: true }." })
+  @ApiResponse({
+    status: 404,
+    description: "Exercício não encontrado ou sessão encerrada.",
+  })
+  async removeExercise(
     @Req() req: AuthRequest,
     @Param("sessionId", ParseUUIDPipe) sessionId: string,
     @Param("exerciseId", ParseUUIDPipe) exerciseId: string,
